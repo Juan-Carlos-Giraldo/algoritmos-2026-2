@@ -42,7 +42,17 @@ def _main():
         raise SystemExit(1)
 
     if args.comando == "validar":
-        print(json.dumps({"valida": True, "presupuesto": entrada.presupuesto, "etapas": len(entrada.etapas)}, indent=2))
+        resumen = {
+            "valida": True,
+            "formato": entrada.formato,
+            "presupuesto_aceleracion": entrada.presupuesto,
+            "etapas": len(entrada.etapas),
+            "aristas_flujo": len(entrada.precedencias),
+            "categorias_riesgo": len(entrada.categorias),
+        }
+        if entrada.presupuesto_conjunto is not None:
+            resumen["presupuesto_conjunto"] = entrada.presupuesto_conjunto
+        print(json.dumps(resumen, ensure_ascii=False, indent=2))
         return
 
     if args.comando == "cadena":
@@ -50,7 +60,10 @@ def _main():
         tabla = solucion.tabla_dp()
         seleccionadas, reduccion, fila_final = solucion.reconstruir(tabla)
         resultado = {
-            "presupuesto": entrada.presupuesto,
+            "formato_entrada": entrada.formato,
+            "presupuesto_aceleracion": entrada.presupuesto,
+            "presupuesto_conjunto": entrada.presupuesto_conjunto,
+            "numero_etapas": len(entrada.etapas),
             "etapas_aceleradas": seleccionadas,
             "reduccion_maxima": reduccion,
             "duracion_total": solucion.duracion_total(seleccionadas),

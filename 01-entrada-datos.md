@@ -2,122 +2,155 @@
 
 ## 1. Propósito
 
-Define el formato, el significado y las validaciones de la entrada del Subproyecto 3. Es la única fuente de verdad sobre qué datos recibe el sistema.
+Define el formato de entrada aceptado por el Subproyecto 3. El formato principal
+es **G3**, usado por `entrada_G3_mochila_20_nodos_ejemplo.json`. El cargador
+también acepta el formato plano anterior por compatibilidad.
 
-## 2. Entrada propuesta
+La Etapa 1 resuelve la aceleración de una cadena. Conserva los presupuestos,
+riesgos y alternativas de auditoría G3, pero no selecciona auditorías; esto se
+implementará en etapas posteriores.
 
-La entrada tiene dos partes independientes que comparten el presupuesto *B*:
+## 2. Formato G3
 
-- **Etapas de la cadena** (Parte I): una lista de nodos, cada uno con tiempo de ejecución, costo de aceleración y duración acelerada.
-- **Interacciones de auditoría** (Parte II): una lista de aristas, cada una con las categorías de riesgo que cubre y su costo de auditoría.
-
-Se representa en JSON (ver `ejemplo_entrada.json`).
+La raíz del JSON contiene cuatro secciones:
 
 ```json
 {
-  "presupuesto": 10,
-  "etapas": [
-    { "id": "E1", "tiempo_ejecucion": 5, "costo_aceleracion": 3, "duracion_acelerada": 2 }
+  "parametros": {
+    "numero_etapas": 20,
+    "presupuesto_aceleracion_B": 72,
+    "presupuesto_conjunto_aceleracion_y_auditoria": 100,
+    "numero_categorias_riesgo": 12
+  },
+  "flujo": [
+    { "origen": "E01", "destino": "E02" }
   ],
-  "precedencias": [],
-  "auditoria": {
-    "categorias": ["sesgo", "fuga_datos", "formato"],
-    "interacciones": [
-      { "id": "I1", "categorias": ["sesgo", "formato"], "costo_auditoria": 2 }
-    ]
-  }
+  "categorias_riesgo": [
+    { "id": "R01", "categoria": "sesgo", "importancia": 4 }
+  ],
+  "etapas": [
+    {
+      "id": "E01",
+      "duracion_normal": 18,
+      "costo_aceleracion": 7,
+      "reduccion_tiempo_si_acelera": 5,
+      "riesgos_cubiertos_auditoria_completa": ["R01"],
+      "variaciones_auditoria": [
+        { "id": "parcial", "costo": 3, "riesgos_cubiertos": ["R01"] },
+        { "id": "completa", "costo": 6, "riesgos_cubiertos": ["R01"] }
+      ]
+    }
+  ]
 }
 ```
 
-## 3. Campos
+El ejemplo es esquemático; para una instancia ejecutable, usar el archivo G3
+completo, que contiene las 20 etapas, el flujo, los 12 riesgos y sus variantes.
 
-### 3.1 Presupuesto
+### 2.1 Parámetros
 
-| Campo | Tipo | Obligatorio | Regla |
+| Campo | Tipo | Obligatorio | Significado |
+|---|---|---:|---|
+| `numero_etapas` | entero no negativo | Sí | Debe coincidir con la cantidad de elementos de `etapas`. |
+| `presupuesto_aceleracion_B` | entero no negativo | Sí | Presupuesto usado por la DP de aceleración de la Etapa 1. |
+| `presupuesto_conjunto_aceleracion_y_auditoria` | entero no negativo | Sí | Presupuesto reservado al caso conjunto de aceleración y auditoría. La Etapa 1 lo conserva, pero no lo consume. |
+| `numero_categorias_riesgo` | entero no negativo | Sí | Debe coincidir con la cantidad de registros en `categorias_riesgo`. |
+
+### 2.2 Flujo
+
+`flujo` es una lista de objetos `{origen, destino}` que representa precedencias
+dirigidas entre etapas. Para la Parte I implementada, debe describir la cadena
+lineal en el mismo orden que `etapas`: E1→E2, E2→E3, etc. Para *n* etapas hay
+exactamente *n*−1 aristas.
+
+Un DAG con ramificaciones puede cargarse en futuras variantes, pero no es válido
+para el solver `cadena` actual, que minimiza la suma de tiempos en serie. El
+solver general de ruta crítica DAG pertenece a la Etapa 3.
+
+### 2.3 Categorías de riesgo
+
+| Campo | Tipo | Regla |
+|---|---|---|
+| `id` | cadena no vacía | Identificador único, por ejemplo `R01`. Es el valor referenciado desde las etapas. |
+| `categoria` | cadena no vacía | Nombre legible del riesgo, por ejemplo `sesgo`. |
+| `importancia` | entero no negativo | Peso/prioridad descriptiva que se conserva en el modelo. |
+
+### 2.4 Etapas
+
+| Campo | Tipo | Regla | Equivalencia |
 |---|---|---|---|
-| `presupuesto` | entero | Sí | *B* ≥ 0. Es el *B* del documento original. |
+| `id` | cadena no vacía | Único entre las etapas. | Identificador de la etapa *i*. |
+| `duracion_normal` | entero no negativo | Tiempo sin aceleración. | *t_i*. |
+| `costo_aceleracion` | entero no negativo | Costo de aplicar la aceleración, pagado una sola vez. | *c_i*. |
+| `reduccion_tiempo_si_acelera` | entero no negativo | No puede superar `duracion_normal`. | *d_i*. |
+| `riesgos_cubiertos_auditoria_completa` | lista de IDs | Todos los IDs deben estar declarados en `categorias_riesgo`. | Cobertura completa asociada a la etapa. |
+| `variaciones_auditoria` | lista no vacía | Cada variante tiene id único dentro de la etapa, costo y lista de riesgos. | Opciones de auditoría que se guardan para etapas posteriores. |
 
-### 3.2 Etapas (nodos)
+La duración acelerada se deriva internamente:
 
-| Campo | Tipo | Obligatorio | Regla | Equivalencia con el documento |
-|---|---|---|---|---|
-| `id` | cadena | Sí | Único dentro de la lista | Identificador de la etapa *i* |
-| `tiempo_ejecucion` | entero | Sí | *t_i* ≥ 0 | *t_i* |
-| `costo_aceleracion` | entero | Sí | *c_i* ≥ 0 | *c_i* |
-| `duracion_acelerada` | entero | Sí | 0 ≤ `duracion_acelerada` ≤ `tiempo_ejecucion` | *t_i* − *d_i* |
+\[
+t_i^a = \text{duracion\_normal}_i -
+        \text{reduccion\_tiempo\_si\_acelera}_i.
+\]
 
-**Campo derivado (no se captura):** la reducción *d_i* = `tiempo_ejecucion` − `duracion_acelerada`. El sistema la calcula al cargar la entrada. Esto cumple 0 ≤ *d_i* ≤ *t_i*.
+Por tanto, el sistema conserva las propiedades `tiempo_ejecucion`,
+`duracion_acelerada` y `reduccion` del modelo normalizado.
 
-### 3.3 Precedencias (opcional)
+Cada etapa debe incluir una variante `completa`. La lista de
+`riesgos_cubiertos` de esa variante debe coincidir con
+`riesgos_cubiertos_auditoria_completa`; las demás variantes solo pueden cubrir
+riesgos de esa cobertura completa. Los costos y las coberturas de auditoría se
+normalizan como interacciones candidatas identificadas por `etapa:variante`.
 
-| Campo | Tipo | Obligatorio | Regla |
-|---|---|---|---|
-| `precedencias` | lista de pares `[origen, destino]` | No | Si está vacía o ausente, las etapas forman una cadena en el orden de la lista (Parte I). Si no está vacía, el grafo debe ser acíclico y el caso pasa a la variante V3 (DAG). |
+## 3. Validaciones del formato G3
 
-### 3.4 Auditoría (aristas)
+El cargador rechaza la entrada con el campo y el motivo cuando:
 
-| Campo | Tipo | Obligatorio | Regla |
-|---|---|---|---|
-| `categorias` | lista de cadenas | No | Universo de las *r* categorías. Si se omite, se deriva de la unión de las categorías de las interacciones. Si se declara, sirve para verificar la factibilidad. |
-| `interacciones[].id` | cadena | Sí | Único |
-| `interacciones[].categorias` | lista de cadenas | Sí | No vacía; cada elemento debe existir en `categorias` si esta lista se declaró |
-| `interacciones[].costo_auditoria` | entero | Depende de la etapa | *a_j* ≥ 0. Obligatorio para la cobertura ponderada (V1) y el caso conjunto (V2). No se usa en la cobertura no ponderada. |
+1. El JSON raíz, `parametros`, `flujo`, `categorias_riesgo` o `etapas` tiene un
+   tipo incorrecto.
+2. Un valor numérico obligatorio no es entero no negativo. Los booleanos no se
+   aceptan como enteros.
+3. Las cantidades declaradas de etapas o riesgos no coinciden con las listas.
+4. Hay IDs repetidos en riesgos, etapas o variantes de una misma etapa.
+5. La reducción supera la duración normal.
+6. El flujo no conecta consecutivamente las etapas en el orden de la lista.
+7. Una cobertura referencia un riesgo no declarado, una variante cubre riesgos
+   fuera de la cobertura completa, o falta la variante `completa`.
+8. La cobertura de la variante completa no coincide con la lista de cobertura
+   completa de su etapa.
+9. La unión de las coberturas completas de todas las etapas no cubre el universo
+   de riesgos declarado.
 
-## 4. Validaciones de carga
+En el formato plano anterior, se mantienen las validaciones para
+`presupuesto`, `tiempo_ejecucion`, `duracion_acelerada`, `precedencias` y
+`auditoria.interacciones`. Su aceptación es solo una compatibilidad de carga;
+el formato de referencia documentado es G3.
 
-El sistema rechaza la entrada con un error que indique el campo y el motivo si ocurre cualquiera de estos casos:
+## 4. Mapeo al modelo de la Etapa 1
 
-1. `presupuesto` no es entero o es negativo.
-2. Dos etapas o dos interacciones tienen el mismo `id`.
-3. Una etapa tiene `duracion_acelerada` < 0 o > `tiempo_ejecucion`.
-4. Un valor numérico es negativo o no es entero.
-5. Una interacción tiene `categorias` vacía.
-6. Una categoría de una interacción no aparece en `categorias` (cuando esa lista está declarada).
-7. Las precedencias contienen un ciclo, o referencian una etapa inexistente.
-8. Falta `costo_auditoria` en una ejecución que lo requiere (V1 o V2).
-9. **Factibilidad de la auditoría:** la unión de las categorías de todas las interacciones debe cubrir las *r* categorías. Esta comprobación se hace en O(n·r) antes de ejecutar cualquier algoritmo de cobertura.
+| Entrada G3 | Modelo interno |
+|---|---|
+| `presupuesto_aceleracion_B` | `Entrada.presupuesto` |
+| `presupuesto_conjunto_aceleracion_y_auditoria` | `Entrada.presupuesto_conjunto` |
+| `flujo` | `Entrada.precedencias` |
+| `categorias_riesgo[].id` | `Entrada.categorias` |
+| `categorias_riesgo[]` | `Entrada.categorias_riesgo` (con nombre e importancia) |
+| `duracion_normal` | `Etapa.tiempo_ejecucion` |
+| `costo_aceleracion` | `Etapa.costo_aceleracion` |
+| `reduccion_tiempo_si_acelera` | `Etapa.reduccion`, derivada como duración normal menos duración acelerada |
+| `variaciones_auditoria` | `Etapa.variaciones_auditoria` y candidatas normalizadas en `Entrada.interacciones` |
 
-## 5. Comparación con el planteamiento original y decisiones
+El formato se identifica como `G3`. La DP de la Etapa 1 solo consulta
+`Entrada.presupuesto`, que en este caso es el presupuesto específico de
+aceleración, no el presupuesto conjunto.
 
-Se identificaron los siguientes puntos donde la entrada propuesta difiere del documento original. Cada uno tiene una decisión tomada en este spec.
+## 5. Entrada de referencia
 
-### 5.1 Duración acelerada frente a reducción *d_i*
+La entrada completa de 20 etapas es `entrada_G3_mochila_20_nodos_ejemplo.json`.
+Contiene:
 
-El documento trabaja con *d_i* (la reducción). La entrada propone `duracion_acelerada`.
-
-**Decisión:** se captura `duracion_acelerada` porque es el dato que se tiene, y se deriva *d_i*. La conversión es exacta y la validación 0 ≤ *d_i* ≤ *t_i* equivale a 0 ≤ `duracion_acelerada` ≤ `tiempo_ejecucion`.
-
-### 5.2 Las aristas del grafo no son el grafo de la cadena
-
-En el documento hay dos estructuras distintas:
-
-- La **cadena de etapas** (Parte I) tiene orden de precedencia. Si el grafo que se describe tiene aristas que representan ese orden, son precedencias, no categorías.
-- Las **interacciones con categorías** (Parte II) son conjuntos. Una interacción cubre un subconjunto de categorías.
-
-Usar un mismo grafo con aristas para ambas cosas mezcla dos significados. Además, si una arista cubre más de dos categorías, el objeto deja de ser un grafo ordinario y pasa a ser un hipergrafo.
-
-**Decisión:** las etapas y las interacciones se capturan como listas de registros, separadas. La representación gráfica queda solo como visualización opcional. Si el grafo de etapas tiene aristas de precedencia, se capturan en `precedencias`.
-
-**Pregunta abierta para el usuario:** ¿las aristas del grafo representan interacciones (con categorías y costo) o precedencias entre etapas? ¿Y cada arista cubre exactamente dos categorías o puede cubrir más?
-
-### 5.3 Estructura de la reducción de Cobertura de Vértices
-
-En el documento, las categorías son las aristas de un grafo auxiliar y las interacciones son sus vértices. La entrada propone lo inverso: las interacciones son las aristas y las categorías son los nodos.
-
-**Decisión:** ambas codificaciones describen Cobertura de Conjuntos y son válidas. La implementación usa el formato de registros de la sección 3.4, que coincide con la definición de Cobertura de Conjuntos. La reducción de la Proposición 4.3.1 se documenta en la etapa 2 en la dirección del documento original.
-
-### 5.4 Costo de auditoría
-
-El documento solo usa el costo de auditoría en la variante ponderada (V1) y en el caso conjunto (V2). La cobertura no ponderada no lo necesita.
-
-**Decisión:** `costo_auditoria` es obligatorio solo cuando la ejecución lo requiere (validación 8).
-
-### 5.5 Presupuesto compartido
-
-En el documento el presupuesto *B* es uno solo en la variante V2. La entrada lo declara como un campo único.
-
-**Decisión:** `presupuesto` es un solo campo. La Parte I lo usa completo y el caso conjunto lo reparte según la sección 4 de `03-diseno.md`.
-
-## 6. Ejemplo válido
-
-Ver `ejemplo_entrada.json`. Contiene tres etapas en cadena y cuatro interacciones sobre tres categorías.
+- 20 etapas y 19 aristas que forman una cadena ordenada;
+- presupuesto de aceleración 72;
+- presupuesto conjunto 100;
+- 12 categorías de riesgo;
+- cobertura y variantes de auditoría por etapa.

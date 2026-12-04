@@ -1,8 +1,22 @@
 {
   "entrada": "ejemplo_03_etapas.json",
+  "formato_entrada": "G3",
   "metodo": "programacion_dinamica_0_1",
   "exacta": true,
-  "presupuesto": 5,
+  "presupuesto_aceleracion": 5,
+  "presupuesto_conjunto": 20,
+  "numero_etapas": 3,
+  "numero_categorias_riesgo": 12,
+  "flujo": [
+    {
+      "origen": "E01",
+      "destino": "E02"
+    },
+    {
+      "origen": "E02",
+      "destino": "E03"
+    }
+  ],
   "costo_aceleracion": 2,
   "etapas_aceleradas": [
     "E03"

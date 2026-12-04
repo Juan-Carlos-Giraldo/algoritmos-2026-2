@@ -10,6 +10,8 @@ class Etapa:
     tiempo_ejecucion: int
     costo_aceleracion: int
     duracion_acelerada: int
+    riesgos_cubiertos_auditoria_completa: frozenset[str] = frozenset()
+    variaciones_auditoria: List["AuditoriaVariante"] = field(default_factory=list)
 
     @property
     def reduccion(self) -> int:
@@ -23,6 +25,20 @@ class Interaccion:
     costo_auditoria: Optional[int] = None
 
 
+@dataclass(frozen=True)
+class CategoriaRiesgo:
+    id: str
+    categoria: str
+    importancia: int
+
+
+@dataclass(frozen=True)
+class AuditoriaVariante:
+    id: str
+    costo: int
+    riesgos_cubiertos: frozenset[str]
+
+
 @dataclass
 class Entrada:
     presupuesto: int
@@ -30,6 +46,9 @@ class Entrada:
     precedencias: List[Tuple[str, str]] = field(default_factory=list)
     categorias: Set[str] = field(default_factory=set)
     interacciones: List[Interaccion] = field(default_factory=list)
+    presupuesto_conjunto: Optional[int] = None
+    categorias_riesgo: List[CategoriaRiesgo] = field(default_factory=list)
+    formato: str = "legado"
 
 
 @dataclass

@@ -84,7 +84,9 @@ def obtener_resultado_cadena(entrada: Entrada) -> dict:
     tabla = solucion.tabla_dp()
     seleccionadas, reduccion, fila_final = solucion.reconstruir(tabla)
     return {
-        "presupuesto": entrada.presupuesto,
+        "formato_entrada": entrada.formato,
+        "presupuesto_aceleracion": entrada.presupuesto,
+        "presupuesto_conjunto": entrada.presupuesto_conjunto,
         "etapas_aceleradas": seleccionadas,
         "reduccion_maxima": reduccion,
         "duracion_total": solucion.duracion_total(seleccionadas),

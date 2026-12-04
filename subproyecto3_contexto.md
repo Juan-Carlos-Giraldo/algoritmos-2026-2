@@ -1,109 +1,192 @@
-# Subproyecto 3: Ruta crítica con aceleración bajo presupuesto y cobertura mínima de auditoría
+# Subproyecto 3: aceleración de flujo y cobertura de riesgos
 
-## Contexto general
+## Contexto y entrada de referencia
 
-Un flujo de trabajo procesa cada solicitud a través de una cadena de *n* etapas en serie. Cada etapa *i* tiene una duración normal *t_i* y puede acelerarse a un costo *c_i*, reduciendo su duración en *d_i* unidades de tiempo (con 0 ≤ *d_i* ≤ *t_i*). Hay un presupuesto total *B* para acelerar etapas.
+El formato principal del proyecto es G3 y está ejemplificado por
+`entrada_G3_mochila_20_nodos_ejemplo.json`. La instancia contiene:
 
-Por separado, cada solicitud puede requerir una revisión de cumplimiento normativo a fondo. Como revisar todas es demasiado costoso, solo se audita un subconjunto de interacciones.
+- 20 etapas identificadas `E01`–`E20`;
+- 19 aristas en `flujo`, que enlazan consecutivamente las etapas y forman una
+  cadena;
+- `presupuesto_aceleracion_B = 72`;
+- `presupuesto_conjunto_aceleracion_y_auditoria = 100`;
+- 12 categorías de riesgo, identificadas `R01`–`R12`, con nombre e importancia;
+- por etapa, una duración normal, un costo y una reducción de tiempo al
+  acelerar, además de cobertura completa de riesgos y opciones de auditoría.
 
-El subproyecto tiene dos partes:
+La entrada declara dos presupuestos con propósitos distintos. La Etapa 1 usa
+solo el presupuesto de aceleración (72). El presupuesto conjunto (100) se
+reserva para la integración de aceleración y auditoría en la Etapa 3.
 
-1. **Parte I, aceleración de la cadena bajo presupuesto** (equivalente a Mochila 0/1).
-2. **Parte II, cobertura mínima de auditoría** (equivalente a Cobertura de Conjuntos).
+El cargador normaliza `duracion_normal` a `tiempo_ejecucion` y deriva
+`duracion_acelerada = duracion_normal - reduccion_tiempo_si_acelera`. Los
+riesgos y variantes se conservan en el modelo; las variantes se exponen además
+como candidatas de cobertura con ID `etapa:variante`.
 
-## Parte I: Aceleración óptima de la cadena bajo presupuesto
+El cargador mantiene compatibilidad con la entrada plana anterior, pero G3 es el
+esquema de referencia. Para el comando `cadena`, `flujo` debe ser exactamente
+la cadena lineal en el orden de `etapas`. Los DAG con ramificaciones se reservan
+para la variante V3.
 
-**Entrada:** *B* (presupuesto, entero) y una lista de etapas, cada una con tiempo de ejecución *t_i*, costo de aceleración *c_i* y duración acelerada. A partir de la duración acelerada se deriva *d_i* = *t_i* − duración acelerada, con 0 ≤ *d_i* ≤ *t_i*. Las etapas forman una cadena en el orden de la lista, salvo que se declaren precedencias (variante V3). Ver `spec/01-entrada-datos.md`.
+## Parte I: aceleración de la cadena bajo presupuesto
 
-**Objetivo:** elegir un subconjunto de etapas *A* a acelerar, sin exceder *B*, para minimizar la duración total, que es la suma de las duraciones de todas las etapas. Como la cadena es en serie, todas están siempre en la ruta crítica. La duración total es Σ(t_i − d_i) sobre i ∈ A más Σ t_i sobre el resto. Minimizarla equivale a maximizar Σ d_i para i ∈ A, sujeto a Σ c_i ≤ B.
+Cada etapa \(i\) tiene:
 
-**Reducción NP-dura (Proposición 4.2.1):** desde Mochila 0/1 con pesos *w_i*, valores *v_i*, capacidad *W* y umbral *V*. Se construye una etapa por objeto con c_i = w_i, d_i = v_i y t_i = v_i (lo que garantiza d_i ≤ t_i), con B = W. La respuesta es afirmativa si y solo si la mochila admite valor al menos V. Hay que presentar la reducción en esa dirección exacta.
+- \(t_i\): duración normal;
+- \(c_i\): costo de aceleración;
+- \(d_i\): reducción al acelerar;
+- \(t_i^a = t_i-d_i\): duración acelerada.
 
-**Algoritmo (programación dinámica):** tabla indexada por etapa y presupuesto usado, de tamaño (n+1) × (B+1), con cada celda calculada en tiempo constante. Complejidad O(n·B), más O(n) para reconstruir el conjunto acelerado recorriendo la tabla hacia atrás.
+La aceleración es binaria: cada etapa se acelera o no se acelera. El objetivo es
+maximizar la reducción total con costo a lo sumo
+\(B_{\text{acc}}=\texttt{presupuesto\_aceleracion\_B}\):
 
-**Observación obligatoria:** la cota es pseudo-polinomial. Es eficiente cuando B es pequeño, pero exponencial en el tamaño de su representación en bits. No contradice la NP-dureza, porque el problema es NP-difícil en sentido débil. Debe explicarse explícitamente.
+\[
+\max \sum_{i \in S} d_i
+\quad\text{sujeto a}\quad
+\sum_{i \in S} c_i \le B_{\text{acc}}.
+\]
 
-## Parte II: Cobertura mínima de auditoría
+Como el flujo de referencia es una cadena, la duración final es
+\(\sum_i t_i-\sum_{i\in S}d_i\).
 
-**Entrada:** una lista de interacciones candidatas, cada una con el conjunto de categorías de riesgo que cubre y su costo de auditoría *a_j* (este último solo se usa en las variantes ponderadas). *r* es el número de categorías distintas, que se declara o se deriva de la unión. La factibilidad se verifica antes de ejecutar cualquier algoritmo. Ver `spec/01-entrada-datos.md`.
+### Reducción desde Mochila 0/1
 
-**Objetivo:** elegir el menor número de interacciones tal que todas las *r* categorías queden cubiertas al menos una vez. Se asume que la unión de todas cubre las *r* categorías, y esta factibilidad debe verificarse en O(n·r) antes de ejecutar cualquier algoritmo.
+Para una instancia de Mochila 0/1 con objetos \((w_i,v_i)\), capacidad \(W\) y
+umbral de valor \(V\), se crea una etapa por objeto con:
 
-**Reducción NP-completa (Proposición 4.3.1):** desde Cobertura de Vértices (Karp, 1972). Las categorías de riesgo son las aristas del grafo, cada vértice es una interacción que cubre sus aristas incidentes, y existe cobertura de vértices de tamaño ≤ k si y solo si existe auditoría de ≤ k interacciones que cubre todas las categorías. Hay que presentar la reducción estándar.
+- \(c_i=w_i\);
+- \(d_i=v_i\);
+- \(t_i=v_i\);
+- \(B_{\text{acc}}=W\).
 
-**Algoritmo voraz:** en cada paso se elige la interacción que cubre más categorías aún no cubiertas.
+Así, una solución con valor al menos \(V\) existe si y solo si se pueden
+acelerar etapas con reducción total al menos \(V\) y costo total a lo sumo
+\(B_{\text{acc}}\). Esto establece la reducción en la dirección Mochila 0/1 →
+aceleración.
 
-- **Cota (Teorema 4.3.1):** el voraz usa a lo sumo H(d) = 1 + 1/2 + ... + 1/d veces el óptimo, donde d es el máximo de categorías que cubre una sola interacción. Como d ≤ r, se tiene H(d) ≤ H_r ≈ ln r + 1. Citar a Johnson (1974) y Chvátal (1979).
-- **Eficiencia:** cada paso cubre al menos una categoría nueva, así que hay a lo sumo min(n, r) pasos. Cada paso revisa las n interacciones con costo O(n·r), por lo que el peor caso es O(min(n,r) · n · r).
-- **Verificación obligatoria:** comparar contra el óptimo calculado por fuerza bruta en instancias pequeñas.
+### Programación dinámica
 
-## Variantes obligatorias
+Sea \(DP[i][b]\) la reducción máxima con las primeras \(i\) etapas y presupuesto
+de aceleración a lo sumo \(b\). La fila cero vale cero. Para la etapa \(i\):
 
-### V1. Cobertura ponderada por costo de auditoría
+\[
+DP[i][b] =
+\begin{cases}
+DP[i-1][b], & c_i>b,\\
+\max(DP[i-1][b],DP[i-1][b-c_i]+d_i), & c_i\le b.
+\end{cases}
+\]
 
-Auditar la interacción *j* tiene costo *a_j* (por ejemplo, según su longitud). Se busca cubrir todas las categorías con costo total mínimo.
+La tabla tiene \((n+1)(B_{\text{acc}}+1)\) celdas; el tiempo y memoria con tabla
+completa son \(O(nB_{\text{acc}})\), y la reconstrucción recorre las filas hacia
+atrás en \(O(n)\). La DP es pseudo-polinomial: depende del valor de
+\(B_{\text{acc}}\), no de su longitud binaria. Esto es compatible con la
+NP-dificultad débil de Mochila.
 
-- El voraz elige en cada paso la interacción de menor costo por categoría nueva cubierta (a_j / nuevas_j).
-- Demostrar o citar correctamente que la cota H(d) se conserva (Chvátal, 1979) y derivar la función de eficiencia.
+## Parte II: cobertura de riesgos de auditoría
 
-### V2. Combinación de ambas partes con presupuesto conjunto
+El universo es `categorias_riesgo[].id`. Cada etapa tiene
+`riesgos_cubiertos_auditoria_completa` y una lista `variaciones_auditoria`; cada
+variante contiene un costo y los riesgos que cubre. La variante `completa` debe
+coincidir con la cobertura completa declarada. Las demás opciones no pueden
+cubrir riesgos fuera de esa cobertura.
 
-Hay un único presupuesto *B* para acelerar etapas y auditar interacciones. La auditoría debe cubrir todas las categorías, y lo que sobre se usa para acelerar.
+La unión de las coberturas completas debe abarcar todas las categorías de
+riesgo. Una etapa puede ofrecer opción parcial, completa o solo completa. Como
+las opciones pertenecen a una etapa, una solución de auditoría no debe escoger
+dos variantes incompatibles de la misma etapa, a menos que una extensión del
+modelo defina esa posibilidad explícitamente.
 
-- La solución exacta consiste en resolver la cobertura ponderada de costo mínimo a* y luego aplicar la programación dinámica con presupuesto B − a*.
-- Usar el voraz de cobertura da una solución factible, pero con costo de auditoría de hasta H(d) · a*. Hay que analizar, teórica y experimentalmente, cuánta reducción de tiempo se pierde por ese exceso.
-- La última fila de la tabla DP[n][·] ya contiene la mejor reducción para todos los presupuestos posibles, lo que facilita el análisis.
+El objetivo de cobertura no ponderada es seleccionar el menor número de
+candidatas que cubra todos los riesgos. En la variante ponderada se minimiza la
+suma de costos de auditoría.
 
-### V3. Etapas en paralelo (grafo acíclico dirigido)
+### Reducción desde Cobertura de Vértices
 
-El flujo es un DAG general con *n* etapas y *m* aristas de precedencia. La duración es la de la ruta más larga.
+Para una instancia de Cobertura de Vértices, cada arista se representa como una
+categoría de riesgo y cada vértice como una candidata que cubre sus aristas
+incidentes. Hay una cobertura de vértices de tamaño a lo sumo \(k\) si y solo
+si existe una selección de a lo sumo \(k\) candidatas que cubre todos los
+riesgos. Esta es la construcción estándar asociada a la Proposición 4.3.1 y
+Karp (1972).
 
-- Se calcula con programación dinámica sobre el orden topológico en T(n, m) = O(n + m). Hay que deducirla.
-- Decidir qué acelerar ya no es una mochila, porque al acelerar la ruta crítica cambia. El problema (compromiso tiempo-costo discreto) es fuertemente NP-difícil (De et al., 1997), así que la DP pseudo-polinomial no se extiende.
-- Solución exacta por enumeración de subconjuntos para instancias pequeñas: O(2^n (n + m)).
-- Heurística: en cada paso se recalcula la ruta crítica y se acelera, entre las etapas de esa ruta que caben en el presupuesto restante, la de mejor razón d_i / c_i. Costo O(n · (n + m)).
-- Comparar ambas experimentalmente y mostrar una instancia donde la heurística no es óptima.
+### Algoritmo voraz y cota
 
-## Plan de desarrollo en tres etapas
+El voraz no ponderado selecciona en cada iteración la candidata que cubre más
+riesgos aún no cubiertos. Si \(d\) es el máximo número de riesgos cubiertos por
+una candidata, la cota de aproximación es el número armónico
+\(H(d)=\sum_{j=1}^{d}1/j\), conforme al análisis de Set Cover de Johnson (1974)
+y Chvátal (1979). En el modelo estándar de revisión de candidatas por riesgo,
+su costo se analiza como \(O(\min(n,r)\,n\,r)\).
 
-### Etapa 1: Aceleración de la cadena (análoga a la mochila)
+En cobertura ponderada se escoge la menor razón entre costo y cantidad de
+riesgos nuevos cubiertos. El algoritmo exacto de fuerza bruta sirve como
+referencia para instancias pequeñas; las cotas se verifican experimentalmente
+contra ese óptimo.
 
-**Objetivo:** implementar la Parte I.
+## Caso conjunto y presupuesto compartido
 
-**Entregables:**
-- Modelo de entrada: lista de etapas con (t_i, c_i, d_i) y presupuesto B, con validación 0 ≤ d_i ≤ t_i.
-- Implementación de la DP O(n·B) con reconstrucción del conjunto acelerado.
-- Demostración de la reducción desde Mochila 0/1 en la dirección correcta.
-- Explicación del carácter pseudo-polinomial con ejemplos de B grande.
-- Pruebas: comparar contra fuerza bruta en instancias pequeñas.
+La Etapa 3 usa
+\(B_{\text{conjunto}}=\texttt{presupuesto\_conjunto\_aceleracion\_y\_auditoria}\).
+La cobertura de riesgos es obligatoria y el presupuesto restante puede
+destinarse a aceleración.
 
-### Etapa 2: Cobertura mínima de auditoría con algoritmos voraces
+La formulación exacta debe respetar las alternativas de auditoría por etapa,
+cubrir cada riesgo y limitar el costo combinado al presupuesto conjunto. Una
+vez fijada una selección de auditoría de costo \(a\), la DP de aceleración usa
+un máximo de \(B_{\text{conjunto}}-a\), sujeto a los costos y la factibilidad.
+El uso de cobertura voraz será heurístico y se comparará contra búsqueda exacta
+en instancias pequeñas.
 
-**Objetivo:** implementar la Parte II y la variante V1.
+## Variante V3: flujo DAG general
 
-**Entregables:**
-- Verificación de factibilidad en O(n·r).
-- Reducción desde Cobertura de Vértices (Karp, 1972) con la construcción de categorías como aristas.
-- Algoritmo voraz para cobertura no ponderada y ponderada por costo.
-- Verificación del factor H(d) contra el óptimo de fuerza bruta en instancias pequeñas, con citas a Johnson (1974) y Chvátal (1979).
-- Análisis de eficiencia del voraz.
+La instancia G3 de referencia es lineal; un flujo con ramificaciones requiere
+la variante DAG. Para un DAG de \(n\) etapas y \(m\) aristas, la duración de la
+ruta más larga se obtiene en orden topológico en \(O(n+m)\). La selección de
+aceleraciones cambia qué camino es crítico, por lo que la DP de Mochila de la
+Parte I no resuelve directamente esa variante.
 
-### Etapa 3: Combinación de ambas partes mediante optimización heurística
+- Enumeración exacta de subconjuntos: \(O(2^n(n+m))\).
+- Heurística: recalcular la ruta crítica y acelerar una etapa elegible de esa
+  ruta según su razón reducción/costo.
+- Comparar ambos métodos y documentar una instancia donde la heurística no es
+  óptima.
 
-**Objetivo:** resolver el problema conjunto con presupuesto compartido (V2) y, si el tiempo lo permite, el caso de DAG (V3).
+El compromiso discreto tiempo-costo con precedencias generales es fuertemente
+NP-difícil; la DP pseudo-polinomial de la cadena no elimina esa dificultad.
+La atribución teórica indicada en el planteamiento es De et al. (1997).
 
-**Entregables:**
-- Solución exacta para el caso conjunto: cobertura ponderada óptima a*, luego DP con B − a*.
-- Versión heurística usando el voraz de cobertura y la DP. Análisis teórico del factor H(d) · a* y medición experimental de la pérdida de reducción de tiempo.
-- Heurística de optimización para el caso conjunto, por ejemplo búsqueda local o recocido simulado sobre la solución del voraz, para intentar recuperar el óptimo. Comparar contra la solución exacta en instancias pequeñas.
-- Para la variante V3: enumeración exacta O(2^n (n + m)) y heurística de razón d_i / c_i, mostrando una instancia donde no es óptima.
-- Tabla comparativa final: calidad de solución frente a tiempo de ejecución para cada método.
+## Etapas del proyecto
 
-## Reglas para el asistente de IA que trabaje en este proyecto
+### Etapa 1: aceleración de la cadena
 
-- Presentar las reducciones en la dirección correcta y con la construcción exacta indicada en cada proposición.
-- Citar los resultados correctamente: Karp (1972), Johnson (1974), Chvátal (1979), De et al. (1997). No inventar atribuciones.
-- Toda afirmación sobre complejidad debe indicar si es pseudo-polinomial, NP-completa, NP-difícil en sentido débil o fuertemente NP-difícil, según corresponda.
-- Toda propuesta de algoritmo voraz o heurístico debe venir acompañada de una verificación empírica contra fuerza bruta en instancias pequeñas.
-- Verificar la condición de factibilidad (unión de categorías cubre todo) antes de ejecutar la cobertura.
-- Mantener la notación del documento: *n* etapas, *B* presupuesto, *t_i*, *c_i*, *d_i* para la Parte I; *n* interacciones, *r* categorías, *a_j* costo de auditoría, *d* máximo de categorías por interacción para la Parte II.
+- Cargar G3 y validar sus parámetros, etapas, riesgos y flujo lineal.
+- Resolver la mochila 0/1 usando exclusivamente `presupuesto_aceleracion_B`.
+- Reconstruir aceleraciones, duración final y tabla DP.
+- Comparar con fuerza bruta en instancias pequeñas.
+
+### Etapa 2: cobertura de auditoría
+
+- Usar riesgos y variantes de auditoría G3 como candidatas de cobertura.
+- Validar factibilidad, respetar la exclusividad de variantes por etapa y
+  comparar voraces contra el óptimo en instancias pequeñas.
+- Documentar las reducciones y cotas teóricas.
+
+### Etapa 3: presupuesto conjunto y DAG
+
+- Combinar la cobertura con aceleración bajo el presupuesto conjunto.
+- Comparar método exacto, voraz y mejoras heurísticas.
+- Implementar el DAG general y comparar enumeración exacta con heurística.
+- Reportar calidad y tiempo de ejecución.
+
+## Referencias teóricas indicadas por el proyecto
+
+- Karp (1972): reducciones clásicas de NP-completitud y Cobertura de Vértices.
+- Johnson (1974) y Chvátal (1979): análisis del algoritmo voraz de Set Cover.
+- De et al. (1997): complejidad del problema discreto tiempo-costo con
+  precedencias generales.
+
+Toda afirmación de complejidad o aproximación debe mantenerse asociada al
+modelo y las hipótesis correspondientes; los resultados empíricos en una
+instancia G3 no sustituyen una demostración teórica.

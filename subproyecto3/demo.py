@@ -14,24 +14,68 @@ TAMANOS_EJEMPLO = (3, 10, 25)
 
 
 def _crear_entrada(numero_etapas: int) -> dict:
+    riesgos = [
+        {
+            "id": f"R{i:02}",
+            "categoria": f"riesgo_{i:02}",
+            "importancia": 1 + i % 5,
+        }
+        for i in range(1, 13)
+    ]
+    ids_riesgos = [riesgo["id"] for riesgo in riesgos]
     etapas = []
     for i in range(1, numero_etapas + 1):
         tiempo = 8 + (i * 7) % 12
         reduccion = 1 + (i * 5) % tiempo
+        riesgos_completa = [
+            ids_riesgos[(i * 4 + j) % len(ids_riesgos)]
+            for j in range(4)
+        ]
         etapas.append(
             {
                 "id": f"E{i:02}",
-                "tiempo_ejecucion": tiempo,
+                "duracion_normal": tiempo,
                 "costo_aceleracion": 1 + (i * 3) % 8,
-                "duracion_acelerada": tiempo - reduccion,
+                "reduccion_tiempo_si_acelera": reduccion,
+                "riesgos_cubiertos_auditoria_completa": riesgos_completa,
+                "variaciones_auditoria": [
+                    {
+                        "id": "parcial",
+                        "costo": 1 + i % 4,
+                        "riesgos_cubiertos": riesgos_completa[:2],
+                    },
+                    {
+                        "id": "completa",
+                        "costo": 3 + i % 5,
+                        "riesgos_cubiertos": riesgos_completa,
+                    },
+                ],
             }
         )
 
     costo_total = sum(etapa["costo_aceleracion"] for etapa in etapas)
+    costo_auditoria_completa = sum(
+        variante["costo"]
+        for etapa in etapas
+        for variante in etapa["variaciones_auditoria"]
+        if variante["id"] == "completa"
+    )
+    presupuesto_aceleracion = max(1, round(costo_total * 0.42))
     return {
-        "presupuesto": max(1, round(costo_total * 0.42)),
+        "parametros": {
+            "numero_etapas": numero_etapas,
+            "presupuesto_aceleracion_B": presupuesto_aceleracion,
+            "presupuesto_conjunto_aceleracion_y_auditoria": (
+                presupuesto_aceleracion + costo_auditoria_completa
+            ),
+            "numero_categorias_riesgo": len(riesgos),
+        },
+        "flujo": [
+            {"origen": etapas[i]["id"], "destino": etapas[i + 1]["id"]}
+            for i in range(numero_etapas - 1)
+        ],
+        "categorias_riesgo": riesgos,
         "etapas": etapas,
-        "precedencias": [],
     }
 
 
@@ -123,7 +167,8 @@ def _render_reporte(resultados: List[dict]) -> str:
               <p class="eyebrow">{resultado['numero_etapas']} etapas</p>
               <h2>{html.escape(resultado['nombre'])}</h2>
               <dl class="metrics">
-                <div><dt>Presupuesto</dt><dd>{resultado['presupuesto']}</dd></div>
+                <div><dt>Presupuesto aceleración</dt><dd>{resultado['presupuesto_aceleracion']}</dd></div>
+                <div><dt>Presupuesto conjunto</dt><dd>{resultado['presupuesto_conjunto']}</dd></div>
                 <div><dt>Costo usado</dt><dd>{resultado['costo_aceleracion']}</dd></div>
                 <div><dt>Reducción máxima</dt><dd>{resultado['reduccion_maxima']}</dd></div>
                 <div><dt>Duración total</dt><dd>{resultado['duracion_total']}</dd></div>
@@ -186,10 +231,10 @@ def _render_reporte(resultados: List[dict]) -> str:
 <body>
   <header>
     <h1>Resultados: aceleración de la cadena</h1>
-    <p>La programación dinámica elige las etapas que maximizan la reducción total sin superar el presupuesto. Abre cada tabla para consultar todos los presupuestos.</p>
+    <p>La programación dinámica elige las etapas que maximizan la reducción total sin superar el presupuesto de aceleración. Las entradas usan el esquema G3 y conservan también el flujo y las opciones de auditoría. Abre cada tabla para consultar todos los presupuestos.</p>
   </header>
   <main>{''.join(tarjetas)}</main>
-  <footer>Generado por <code>python -m subproyecto3 generar-ejemplos</code>. La tabla DP completa también está en cada archivo JSON de resultados.</footer>
+  <footer>Generado por <code>python -m subproyecto3 generar-ejemplos</code>. La tabla DP completa también está en cada archivo JSON de resultados. La Etapa 1 resuelve solo la aceleración; el presupuesto conjunto y las alternativas de auditoría se conservan para etapas posteriores.</footer>
 </body>
 </html>
 """
@@ -223,9 +268,17 @@ def generar_ejemplos(directorio_salida: str | Path) -> List[Path]:
         )
         resultado = {
             "entrada": archivo_entrada.name,
+            "formato_entrada": entrada.formato,
             "metodo": "programacion_dinamica_0_1",
             "exacta": True,
-            "presupuesto": entrada.presupuesto,
+            "presupuesto_aceleracion": entrada.presupuesto,
+            "presupuesto_conjunto": entrada.presupuesto_conjunto,
+            "numero_etapas": len(entrada.etapas),
+            "numero_categorias_riesgo": len(entrada.categorias),
+            "flujo": [
+                {"origen": origen, "destino": destino}
+                for origen, destino in entrada.precedencias
+            ],
             "costo_aceleracion": costo,
             "etapas_aceleradas": aceleradas,
             "reduccion_maxima": reduccion,

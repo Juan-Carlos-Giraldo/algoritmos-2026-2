@@ -5,7 +5,7 @@
 El sistema se organiza en módulos independientes que se conectan por una estructura de datos común. Cada módulo corresponde a una etapa del plan.
 
 ```
-entrada.json
+entrada_G3.json
     │
     ▼
 [cargador_validador] ──► Entrada (modelo interno)
@@ -34,10 +34,24 @@ entrada.json
 ```
 Etapa {
   id: string
-  t: int          // tiempo_ejecucion
+  t: int          // duracion_normal
   c: int          // costo_aceleracion
-  ta: int         // duracion_acelerada
-  d: int          // derivado: t − ta
+  d: int          // reduccion_tiempo_si_acelera
+  ta: int          // derivado: t − d
+  riesgos_completa: set<id_riesgo>
+  variaciones_auditoria: list<AuditoriaVariante>
+}
+
+AuditoriaVariante {
+  id: string
+  costo: int
+  riesgos_cubiertos: set<id_riesgo>
+}
+
+CategoriaRiesgo {
+  id: string
+  categoria: string
+  importancia: int
 }
 ```
 
@@ -55,11 +69,14 @@ Interaccion {
 
 ```
 Entrada {
-  B: int
-  etapas: list<Etapa>            // orden de la cadena
-  precedencias: list<(string,string)>  // vacía para la cadena
-  categorias: set<string>        // universo, derivado si no se declara
-  interacciones: list<Interaccion>
+  presupuesto: int               // presupuesto_aceleracion_B
+  presupuesto_conjunto: int      // presupuesto conjunto, no usado por E1
+  etapas: list<Etapa>
+  precedencias: list<(string,string)>  // flujo G3
+  categorias: set<id_riesgo>
+  categorias_riesgo: list<CategoriaRiesgo>
+  interacciones: list<Interaccion>  // candidatas etapa:variante
+  formato: "G3" | "legado"
 }
 ```
 
@@ -85,9 +102,19 @@ Solucion {
 ### 3.1 `cargador_validador`
 - **Entrada:** ruta a un JSON.
 - **Salida:** `Entrada` o lista de errores con campo y motivo.
-- **Responsabilidad:** validaciones 1 a 9 de `01-entrada-datos.md`. La validación 9 (factibilidad) se hace en O(*n* · *r*).
+- **Responsabilidad:** detectar G3 (`parametros`, `flujo`, `categorias_riesgo`,
+  `etapas`) o el formato legado; normalizar ambos al mismo modelo.
+- Para G3 valida cantidades declaradas, valores enteros no negativos, IDs,
+  reducciones, cobertura de riesgos y consistencia del flujo lineal requerido
+  por `cadena`.
+- Conserva las alternativas de auditoría como candidatas `etapa:variante`.
+  La Etapa 1 no las selecciona ni consume el presupuesto conjunto.
 
 ### 3.2 `cadena_dp` (Parte I)
+
+**Presupuesto.** En formato G3, el límite de esta tabla es
+`presupuesto_aceleracion_B`. El presupuesto conjunto se conserva separado para
+la Etapa 3.
 
 **Recurrencia.** Sea DP[*i*][*b*] la máxima reducción usando las primeras *i* etapas con presupuesto usado a lo sumo *b*:
 
@@ -114,6 +141,11 @@ cubrir(entrada, ponderado: bool) -> Solucion
 
 **`voraz_ponderado`:** en cada paso elige la interacción con menor *a_j* / nuevas_*j*. Solo considera interacciones con nuevas_*j* > 0. Empates: menor *id*.
 
+En G3, las interacciones candidatas se derivan de las variantes de cada etapa.
+Una vez combinadas con el caso conjunto, debe impedirse elegir más de una
+variante de auditoría de la misma etapa, salvo que el modelo de negocio indique
+explícitamente lo contrario.
+
 **`fuerza_bruta`:** recorre subconjuntos por tamaño creciente y devuelve el primero que cubre todo (no ponderado), o el de menor costo entre todos (ponderado). Límite configurable, por defecto *n* ≤ 20.
 
 **Complejidad del voraz.** Como cada paso cubre al menos una categoría nueva, hay a lo sumo min(*n*, *r*) pasos. Cada paso revisa *n* interacciones con costo O(*r*) por interacción, dando O(min(*n*, *r*) · *n* · *r*).
@@ -123,12 +155,17 @@ cubrir(entrada, ponderado: bool) -> Solucion
 ### 3.4 `conjunto` (etapa 3)
 
 **`exacto`:**
-1. Ejecutar `cobertura(ponderado=True)` por fuerza bruta o por programación exacta para obtener *a**.
-2. Si *a** > *B*, devolver infactible.
-3. Ejecutar `cadena_dp` con presupuesto *B* − *a**.
+1. Ejecutar cobertura ponderada exacta sobre las candidatas `etapa:variante`,
+   permitiendo como máximo una variante por etapa, para obtener el costo mínimo
+   de auditoría *a**.
+2. Si *a** > `presupuesto_conjunto_aceleracion_y_auditoria`, devolver infactible.
+3. Ejecutar `cadena_dp` con el presupuesto de aceleración restante
+   `presupuesto_conjunto_aceleracion_y_auditoria` − *a**.
 4. Combinar: interacciones auditadas del paso 1 y etapas aceleradas del paso 3.
 
-**`heuristico`:** igual que `exacto`, pero en el paso 1 usa `voraz_ponderado`. Factible por construcción si el costo voraz + costo DP ≤ *B*. Como el costo del voraz puede ser mayor que *a**, se verifica: si *a*_voraz > *B*, se reporta infactible.
+**`heuristico`:** igual que `exacto`, pero en el paso 1 usa `voraz_ponderado`
+respetando la exclusividad de variantes por etapa. Se verifica que el costo
+voraz no supere el presupuesto conjunto.
 
 **`mejora_local`:** parte de la solución de `heuristico` y explora vecindarios. Movimientos:
 - Agregar o quitar una interacción auditada.
@@ -146,9 +183,13 @@ Cada movimiento mantiene la factibilidad (costo total ≤ *B*) y la cobertura. S
 - Genera `salida.json` con la `Solucion` y la tabla comparativa de RF-35.
 - Campos de la tabla: método, valor objetivo, costo de aceleración, costo de auditoría, tiempo de ejecución en segundos, exacto (sí/no).
 
-## 4. Reparto del presupuesto en el caso conjunto
+## 4. Reparto de presupuestos
 
-El presupuesto *B* se reparte en dos bloques: auditoría (*a*) y aceleración (*B* − *a*). La auditoría es obligatoria, por lo que tiene prioridad: primero se cubre todo, luego se usa lo que sobre. Esto sigue la especificación del documento original.
+G3 tiene dos parámetros distintos. `presupuesto_aceleracion_B` se usa solo en la
+Parte I. `presupuesto_conjunto_aceleracion_y_auditoria` se usa en la variante
+V2: primero se cubren los riesgos con costo mínimo de auditoría (*a*), luego se
+aplica la DP con el remanente `presupuesto_conjunto_aceleracion_y_auditoria` −
+*a*. No se debe confundir ni reemplazar uno por el otro.
 
 ## 5. Interfaces de línea de comandos
 
@@ -163,11 +204,19 @@ subproyecto3 comparar entrada.json
 
 `comparar` ejecuta todos los métodos aplicables y genera la tabla de RF-35.
 
+Para la entrada de referencia de G3:
+
+```
+python -m subproyecto3 validar entrada_G3_mochila_20_nodos_ejemplo.json
+python -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json
+```
+
 ## 6. Decisiones de diseño
 
 | Decisión | Motivo |
 |---|---|
-| Entrada en JSON con listas de registros | Separa etapas de interacciones y evita el problema de aristas con significados mezclados (ver `01-entrada-datos.md`, sección 5.2). |
+| G3 como formato principal y legado compatible | Mantiene los presupuestos separados, el flujo, las categorías y las variantes de auditoría de la instancia real, sin perder la forma anterior de entrada. |
+| DP usa solo el presupuesto de aceleración | `presupuesto_aceleracion_B` no se debe confundir con el presupuesto conjunto de la variante V2. |
 | Desempate por *id* lexicográfico | Reproducibilidad (RNF-03). |
 | Factibilidad verificada antes de algoritmos | Evita resultados engañosos sobre instancias sin solución. |
 | Tabla DP completa guardada | Permite RF-12 y el análisis de la fila final pedido en V2. |

@@ -36,14 +36,15 @@
 <body>
   <header>
     <h1>Resultados: aceleración de la cadena</h1>
-    <p>La programación dinámica elige las etapas que maximizan la reducción total sin superar el presupuesto. Abre cada tabla para consultar todos los presupuestos.</p>
+    <p>La programación dinámica elige las etapas que maximizan la reducción total sin superar el presupuesto de aceleración. Las entradas usan el esquema G3 y conservan también el flujo y las opciones de auditoría. Abre cada tabla para consultar todos los presupuestos.</p>
   </header>
   <main>
             <section class="card">
               <p class="eyebrow">3 etapas</p>
               <h2>ejemplo_03_etapas</h2>
               <dl class="metrics">
-                <div><dt>Presupuesto</dt><dd>5</dd></div>
+                <div><dt>Presupuesto aceleración</dt><dd>5</dd></div>
+                <div><dt>Presupuesto conjunto</dt><dd>20</dd></div>
                 <div><dt>Costo usado</dt><dd>2</dd></div>
                 <div><dt>Reducción máxima</dt><dd>16</dd></div>
                 <div><dt>Duración total</dt><dd>26</dd></div>
@@ -70,7 +71,8 @@
               <p class="eyebrow">10 etapas</p>
               <h2>ejemplo_10_etapas</h2>
               <dl class="metrics">
-                <div><dt>Presupuesto</dt><dd>20</dd></div>
+                <div><dt>Presupuesto aceleración</dt><dd>20</dd></div>
+                <div><dt>Presupuesto conjunto</dt><dd>70</dd></div>
                 <div><dt>Costo usado</dt><dd>19</dd></div>
                 <div><dt>Reducción máxima</dt><dd>55</dd></div>
                 <div><dt>Duración total</dt><dd>86</dd></div>
@@ -97,7 +99,8 @@
               <p class="eyebrow">25 etapas</p>
               <h2>ejemplo_25_etapas</h2>
               <dl class="metrics">
-                <div><dt>Presupuesto</dt><dd>47</dd></div>
+                <div><dt>Presupuesto aceleración</dt><dd>47</dd></div>
+                <div><dt>Presupuesto conjunto</dt><dd>172</dd></div>
                 <div><dt>Costo usado</dt><dd>47</dd></div>
                 <div><dt>Reducción máxima</dt><dd>114</dd></div>
                 <div><dt>Duración total</dt><dd>225</dd></div>
@@ -120,6 +123,6 @@
               <code>resultado_25_etapas.json</code></p>
             </section>
             </main>
-  <footer>Generado por <code>python -m subproyecto3 generar-ejemplos</code>. La tabla DP completa también está en cada archivo JSON de resultados.</footer>
+  <footer>Generado por <code>python -m subproyecto3 generar-ejemplos</code>. La tabla DP completa también está en cada archivo JSON de resultados. La Etapa 1 resuelve solo la aceleración; el presupuesto conjunto y las alternativas de auditoría se conservan para etapas posteriores.</footer>
 </body>
 </html>

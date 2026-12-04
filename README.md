@@ -12,13 +12,13 @@ Este spec sigue el flujo de desarrollo guiado por especificación: primero se de
 | `04-tareas.md` | Tareas por etapa, dependencias y trazabilidad | Plan |
 | `05-pruebas.md` | Casos de prueba y criterios de aceptación del proyecto | Verificación |
 | `ETAPA-1.md` | Implementación, algoritmo y análisis de eficiencia de la Etapa 1 | Documentación |
-| `ejemplo_entrada.json` | Entrada válida de referencia | Datos |
+| `entrada_G3_mochila_20_nodos_ejemplo.json` | Entrada de referencia G3 con 20 etapas | Datos |
 | `subproyecto3/` | Implementación ejecutable de la Etapa 1 | Código |
 | `tests/` | Pruebas automatizadas de la Etapa 1 | Verificación |
 
 ## Flujo
 
-1. Revisar `01-entrada-datos.md` y confirmar las preguntas abiertas de la sección 5.
+1. Revisar `01-entrada-datos.md` y el esquema G3 de la entrada de referencia.
 2. Congelar `02-requisitos.md`. Cualquier cambio de alcance se registra aquí antes de tocar el código.
 3. Implementar según `03-diseno.md`.
 4. Ejecutar las tareas de `04-tareas.md` por etapa, cerrando cada etapa con su criterio.
@@ -29,30 +29,33 @@ Este spec sigue el flujo de desarrollo guiado por especificación: primero se de
 Se necesita Python 3.10 o posterior. Desde la carpeta del proyecto, ejecuta:
 
 ```powershell
-python -m subproyecto3 validar ejemplo_entrada.json
-python -m subproyecto3 cadena ejemplo_entrada.json
+python -m subproyecto3 validar entrada_G3_mochila_20_nodos_ejemplo.json
+python -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json
 ```
 
 Si Windows no reconoce `python`, ejecuta los mismos comandos anteponiendo
 `& 'RUTA\A\python.exe' -m`; por ejemplo, en este entorno:
 `& 'C:\Users\jucar\AppData\Local\Programs\Python\Python312\python.exe' -m subproyecto3 generar-ejemplos`.
 
-El comando `cadena` imprime en la terminal la solución y la tabla DP completa.
+La entrada G3 separa `presupuesto_aceleracion_B` del presupuesto conjunto. El
+comando `cadena` de la Etapa 1 usa solamente el presupuesto de aceleración,
+imprime la solución y la tabla DP completa, y conserva en el resultado el
+presupuesto conjunto y los datos de auditoría.
 Para comprobar la solución con fuerza bruta en entradas pequeñas:
 
 ```powershell
-python -m subproyecto3 cadena ejemplo_entrada.json --comparar-fuerza-bruta
+python -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json --comparar-fuerza-bruta
 ```
 
 Para guardar la respuesta JSON de una entrada en una carpeta:
 
 ```powershell
-python -m subproyecto3 cadena ejemplo_entrada.json --salida salidas
+python -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json --salida salidas
 ```
 
 ### Generar ejemplos y el informe HTML
 
-Este comando crea entradas con 3, 10 y 25 etapas, ejecuta la DP para cada una y
+Este comando crea entradas con esquema G3 de 3, 10 y 25 etapas, ejecuta la DP para cada una y
 guarda todas las entradas y respuestas junto con un informe legible en HTML:
 
 ```powershell

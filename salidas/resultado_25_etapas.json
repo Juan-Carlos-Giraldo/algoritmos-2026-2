@@ -1,8 +1,110 @@
 {
   "entrada": "ejemplo_25_etapas.json",
+  "formato_entrada": "G3",
   "metodo": "programacion_dinamica_0_1",
   "exacta": true,
-  "presupuesto": 47,
+  "presupuesto_aceleracion": 47,
+  "presupuesto_conjunto": 172,
+  "numero_etapas": 25,
+  "numero_categorias_riesgo": 12,
+  "flujo": [
+    {
+      "origen": "E01",
+      "destino": "E02"
+    },
+    {
+      "origen": "E02",
+      "destino": "E03"
+    },
+    {
+      "origen": "E03",
+      "destino": "E04"
+    },
+    {
+      "origen": "E04",
+      "destino": "E05"
+    },
+    {
+      "origen": "E05",
+      "destino": "E06"
+    },
+    {
+      "origen": "E06",
+      "destino": "E07"
+    },
+    {
+      "origen": "E07",
+      "destino": "E08"
+    },
+    {
+      "origen": "E08",
+      "destino": "E09"
+    },
+    {
+      "origen": "E09",
+      "destino": "E10"
+    },
+    {
+      "origen": "E10",
+      "destino": "E11"
+    },
+    {
+      "origen": "E11",
+      "destino": "E12"
+    },
+    {
+      "origen": "E12",
+      "destino": "E13"
+    },
+    {
+      "origen": "E13",
+      "destino": "E14"
+    },
+    {
+      "origen": "E14",
+      "destino": "E15"
+    },
+    {
+      "origen": "E15",
+      "destino": "E16"
+    },
+    {
+      "origen": "E16",
+      "destino": "E17"
+    },
+    {
+      "origen": "E17",
+      "destino": "E18"
+    },
+    {
+      "origen": "E18",
+      "destino": "E19"
+    },
+    {
+      "origen": "E19",
+      "destino": "E20"
+    },
+    {
+      "origen": "E20",
+      "destino": "E21"
+    },
+    {
+      "origen": "E21",
+      "destino": "E22"
+    },
+    {
+      "origen": "E22",
+      "destino": "E23"
+    },
+    {
+      "origen": "E23",
+      "destino": "E24"
+    },
+    {
+      "origen": "E24",
+      "destino": "E25"
+    }
+  ],
   "costo_aceleracion": 47,
   "etapas_aceleradas": [
     "E01",

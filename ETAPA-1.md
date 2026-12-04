@@ -3,13 +3,15 @@
 ## Objetivo y alcance
 
 La Etapa 1 resuelve la Parte I del proyecto: seleccionar qué etapas acelerar
-para maximizar la reducción total del tiempo, sin exceder el presupuesto. Cada
-etapa tiene una sola opción de aceleración (0/1): se acelera completa o no se
-acelera.
+para maximizar la reducción total del tiempo, sin exceder el presupuesto
+`presupuesto_aceleracion_B`. Cada etapa tiene una sola opción de aceleración
+(0/1): se acelera completa o no se acelera. El formato principal de entrada es
+G3, con un flujo dirigido que en esta etapa debe ser una cadena.
 
 La solución exacta se calcula mediante programación dinámica para Mochila 0/1.
 La salida contiene las etapas elegidas, la reducción máxima, la duración final
-y la tabla completa que permite consultar todos los presupuestos.
+y la tabla completa que permite consultar todos los presupuestos de
+aceleración.
 
 Esta etapa trata las etapas como una cadena en el orden de la lista. Aunque el
 cargador valida precedencias acíclicas, el algoritmo de ruta crítica para DAG
@@ -21,32 +23,34 @@ pertenece a la Etapa 3 y no se aplica aquí.
 
 En `subproyecto3/models.py` se definieron:
 
-- `Etapa`: identificador, tiempo de ejecución, costo de aceleración y duración
-  acelerada. La reducción se deriva con
-  `reduccion = tiempo_ejecucion - duracion_acelerada`.
-- `Interaccion`: identificador, conjunto de categorías y costo de auditoría
-  opcional, para mantener el modelo común de entrada.
-- `Entrada`: presupuesto, etapas, precedencias, categorías e interacciones.
+- `Etapa`: identificador, duración normal, costo de aceleración y duración
+  acelerada. G3 proporciona directamente `reduccion_tiempo_si_acelera`; el
+  cargador deriva `duracion_acelerada = duracion_normal - reduccion`.
+- `CategoriaRiesgo` y `AuditoriaVariante`: conservan nombres, importancia,
+  costos y riesgos cubiertos del esquema G3.
+- `Interaccion`: vista normalizada de cada candidata, con ID compuesto
+  `etapa:variante`.
+- `Entrada`: presupuesto de aceleración, presupuesto conjunto, etapas, flujo,
+  riesgos, interacciones y etiqueta del formato (`G3` o `legado`).
 - `Solucion`: estructura general para resultados del proyecto, con serialización
   a diccionario.
 
 ### Carga y validación
 
-`subproyecto3/cargador_validador.py` lee el JSON UTF-8 y reporta errores con el
-campo afectado y el motivo. Valida, entre otras cosas:
+`subproyecto3/cargador_validador.py` lee el JSON UTF-8, reconoce el esquema G3
+y mantiene compatibilidad con el formato plano anterior. Reporta errores con
+el campo afectado y el motivo. Para G3 valida, entre otras cosas:
 
-- presupuesto, tiempos, costos y duraciones como enteros no negativos (los
+- presupuestos, tiempos, costos, reducciones e importancias como enteros no negativos (los
   booleanos no cuentan como enteros);
-- identificadores únicos de etapas e interacciones;
-- duración acelerada menor o igual que el tiempo de ejecución;
-- referencias válidas y ausencia de ciclos en las precedencias;
-- estructura de categorías e interacciones y cobertura del universo declarado;
-- costo de auditoría cuando una llamada solicita expresamente que sea
-  obligatorio.
+- cantidades declaradas de etapas y riesgos;
+- identificadores únicos de riesgos y etapas, y de variantes por etapa;
+- reducción que no supere la duración normal;
+- flujo en cadena, con aristas entre etapas consecutivas;
+- referencias de riesgo y consistencia entre cobertura completa y su variante.
 
-La función `cargar_entrada` no exige costos de auditoría para resolver la cadena.
-La auditoría y sus algoritmos de cobertura no forman parte del objetivo de esta
-etapa.
+Los costos, riesgos y variantes de auditoría se conservan, pero esta etapa no
+elige auditorías ni consume el presupuesto conjunto.
 
 ### Programación dinámica y solución
 
@@ -64,10 +68,10 @@ etapa.
 El módulo ejecutable `subproyecto3` ofrece estos comandos:
 
 ```powershell
-python -m subproyecto3 validar ejemplo_entrada.json
-python -m subproyecto3 cadena ejemplo_entrada.json
-python -m subproyecto3 cadena ejemplo_entrada.json --comparar-fuerza-bruta
-python -m subproyecto3 cadena ejemplo_entrada.json --salida salidas
+python -m subproyecto3 validar entrada_G3_mochila_20_nodos_ejemplo.json
+python -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json
+python -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json --comparar-fuerza-bruta
+python -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json --salida salidas
 python -m subproyecto3 generar-ejemplos
 ```
 
@@ -84,13 +88,15 @@ JSON mediante `--salida`.
 
 ## Modelo matemático
 
-Para cada etapa \(i\):
+Para cada etapa \(i\) del formato G3:
 
-- \(t_i\): tiempo original;
+- \(t_i\): `duracion_normal`;
 - \(c_i\): costo de acelerarla;
-- \(t_i^a\): duración después de acelerarla;
-- \(d_i = t_i - t_i^a\): reducción obtenida;
-- \(B\): presupuesto máximo;
+- \(d_i\): `reduccion_tiempo_si_acelera`;
+- \(t_i^a = t_i - d_i\): duración después de acelerarla;
+- \(B_{\text{acc}}\): `presupuesto_aceleracion_B`;
+- \(B_{\text{conjunto}}\): `presupuesto_conjunto_aceleracion_y_auditoria`, reservado
+  para la Etapa 3;
 - \(n\): número de etapas.
 
 Se busca un subconjunto \(S\) que maximice
@@ -102,7 +108,7 @@ Se busca un subconjunto \(S\) que maximice
 sujeto a
 
 \[
-\sum_{i \in S} c_i \le B.
+\sum_{i \in S} c_i \le B_{\text{acc}}.
 \]
 
 La duración resultante de la cadena es
@@ -112,6 +118,10 @@ La duración resultante de la cadena es
 \]
 
 ## Programación dinámica 0/1
+
+En las fórmulas siguientes, \(B\) representa
+\(B_{\text{acc}}=\texttt{presupuesto\_aceleracion\_B}\) para entradas G3. El
+presupuesto conjunto no se usa en esta etapa.
 
 ### Estado y recurrencia
 
@@ -247,10 +257,11 @@ entradas grandes.
 
 ## Verificación realizada
 
-Las pruebas de `tests/test_stage1.py` comprueban la carga del ejemplo de
-referencia, la derivación de reducciones, el resultado y duración de la DP, la
-consulta de la fila final, una entrada inválida, la coincidencia entre DP y
-fuerza bruta y la generación de entradas, resultados e informe HTML.
+Las pruebas de `tests/test_stage1.py` comprueban la carga de la entrada G3 de 20
+etapas, la conservación de sus presupuestos, riesgos y variantes, la derivación
+de reducciones, el resultado y duración de la DP, la compatibilidad con el
+formato legado, errores de validación y la generación de entradas G3,
+resultados e informe HTML.
 
 Ejecución de pruebas utilizada:
 
@@ -258,4 +269,5 @@ Ejecución de pruebas utilizada:
 python -m pytest -q
 ```
 
-El conjunto actual termina con **6 pruebas pasadas**.
+Las pruebas se ejecutan con el comando anterior; el número vigente de pruebas
+pasadas se reporta en su salida.
