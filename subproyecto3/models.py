@@ -23,6 +23,7 @@ class Interaccion:
     id: str
     categorias: frozenset[str]
     costo_auditoria: Optional[int] = None
+    grupo_exclusivo: Optional[str] = None
 
 
 @dataclass(frozen=True)

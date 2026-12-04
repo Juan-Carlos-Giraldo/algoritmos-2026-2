@@ -6,9 +6,11 @@ Define el formato de entrada aceptado por el Subproyecto 3. El formato principal
 es **G3**, usado por `entrada_G3_mochila_20_nodos_ejemplo.json`. El cargador
 también acepta el formato plano anterior por compatibilidad.
 
-La Etapa 1 resuelve la aceleración de una cadena. Conserva los presupuestos,
-riesgos y alternativas de auditoría G3, pero no selecciona auditorías; esto se
-implementará en etapas posteriores.
+La Etapa 1 resuelve la aceleración de una cadena y la Etapa 2 selecciona
+variantes de auditoría para cubrir los riesgos. La Etapa 3 combina ambas
+decisiones bajo un presupuesto conjunto y también admite flujos DAG para
+optimizar la ruta crítica. Las variantes de una misma etapa son mutuamente
+excluyentes.
 
 ## 2. Formato G3
 
@@ -59,13 +61,11 @@ completo, que contiene las 20 etapas, el flujo, los 12 riesgos y sus variantes.
 ### 2.2 Flujo
 
 `flujo` es una lista de objetos `{origen, destino}` que representa precedencias
-dirigidas entre etapas. Para la Parte I implementada, debe describir la cadena
-lineal en el mismo orden que `etapas`: E1→E2, E2→E3, etc. Para *n* etapas hay
-exactamente *n*−1 aristas.
-
-Un DAG con ramificaciones puede cargarse en futuras variantes, pero no es válido
-para el solver `cadena` actual, que minimiza la suma de tiempos en serie. El
-solver general de ruta crítica DAG pertenece a la Etapa 3.
+dirigidas entre etapas. El cargador valida que las referencias existan, que no
+haya aristas repetidas y que el grafo sea acíclico. Para el comando `cadena`,
+debe describir la cadena lineal en el mismo orden que `etapas`: E1→E2, E2→E3,
+etc.; para *n* etapas hay exactamente *n*−1 aristas. El comando `dag` admite
+flujos DAG generales, incluidas ramificaciones y componentes independientes.
 
 ### 2.3 Categorías de riesgo
 
@@ -100,7 +100,9 @@ Cada etapa debe incluir una variante `completa`. La lista de
 `riesgos_cubiertos` de esa variante debe coincidir con
 `riesgos_cubiertos_auditoria_completa`; las demás variantes solo pueden cubrir
 riesgos de esa cobertura completa. Los costos y las coberturas de auditoría se
-normalizan como interacciones candidatas identificadas por `etapa:variante`.
+normalizan como interacciones candidatas identificadas por `etapa:variante`,
+con la etapa como grupo de exclusividad. Una solución puede seleccionar como
+máximo una variante por etapa.
 
 ## 3. Validaciones del formato G3
 
@@ -126,7 +128,7 @@ En el formato plano anterior, se mantienen las validaciones para
 `auditoria.interacciones`. Su aceptación es solo una compatibilidad de carga;
 el formato de referencia documentado es G3.
 
-## 4. Mapeo al modelo de la Etapa 1
+## 4. Mapeo al modelo interno
 
 | Entrada G3 | Modelo interno |
 |---|---|
@@ -138,11 +140,16 @@ el formato de referencia documentado es G3.
 | `duracion_normal` | `Etapa.tiempo_ejecucion` |
 | `costo_aceleracion` | `Etapa.costo_aceleracion` |
 | `reduccion_tiempo_si_acelera` | `Etapa.reduccion`, derivada como duración normal menos duración acelerada |
-| `variaciones_auditoria` | `Etapa.variaciones_auditoria` y candidatas normalizadas en `Entrada.interacciones` |
+| `variaciones_auditoria` | `Etapa.variaciones_auditoria` y candidatas normalizadas en `Entrada.interacciones`, agrupadas por etapa |
 
 El formato se identifica como `G3`. La DP de la Etapa 1 solo consulta
 `Entrada.presupuesto`, que en este caso es el presupuesto específico de
 aceleración, no el presupuesto conjunto.
+
+La Etapa 2 usa `Entrada.categorias` como universo de riesgos y
+`Entrada.interacciones` como candidatas de cobertura. En la Etapa 3, estas
+candidatas se combinan con aceleraciones bajo el presupuesto conjunto. La
+variante `dag` usa `Entrada.precedencias` para calcular la ruta crítica.
 
 ## 5. Entrada de referencia
 

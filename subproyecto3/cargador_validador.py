@@ -54,8 +54,30 @@ def _validar_cadena(etapas: Sequence[Etapa], precedencias: Sequence[Tuple[str, s
         raise EntradaInvalidaError(
             "flujo",
             "para la DP de cadena, las aristas deben enlazar etapas consecutivas "
-            "en el orden de la lista; los DAG generales aún no son compatibles",
+            "en el orden de la lista",
         )
+
+
+def validar_cadena_entrada(entrada: Entrada) -> None:
+    _validar_cadena(entrada.etapas, entrada.precedencias)
+
+
+def _validar_flujo_g3(
+    ids_etapas: Set[str],
+    precedencias: Sequence[Tuple[str, str]],
+) -> None:
+    aristas_vistas = set()
+    for indice, (origen, destino) in enumerate(precedencias):
+        campo = f"flujo[{indice}]"
+        if origen not in ids_etapas or destino not in ids_etapas:
+            raise EntradaInvalidaError(
+                campo,
+                "referencia una etapa inexistente",
+            )
+        if (origen, destino) in aristas_vistas:
+            raise EntradaInvalidaError(campo, "arista duplicada")
+        aristas_vistas.add((origen, destino))
+    _validar_dag(ids_etapas, precedencias)
 
 
 def _cargar_g3(payload: dict, require_auditoria_costo: bool) -> Entrada:
@@ -217,6 +239,7 @@ def _cargar_g3(payload: dict, require_auditoria_costo: bool) -> Entrada:
                     id=f"{etapa_id}:{variante_id}",
                     categorias=frozenset(riesgos_variante),
                     costo_auditoria=costo_variante,
+                    grupo_exclusivo=etapa_id,
                 )
             )
 
@@ -256,7 +279,7 @@ def _cargar_g3(payload: dict, require_auditoria_costo: bool) -> Entrada:
         if not isinstance(origen, str) or not isinstance(destino, str):
             raise EntradaInvalidaError(campo, "origen y destino deben ser cadenas")
         flujo.append((origen, destino))
-    _validar_cadena(etapas, flujo)
+    _validar_flujo_g3(ids_etapas, flujo)
 
     cobertura_completa = set().union(
         *(etapa.riesgos_cubiertos_auditoria_completa for etapa in etapas)

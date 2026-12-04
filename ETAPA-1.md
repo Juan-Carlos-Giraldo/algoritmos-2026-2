@@ -29,7 +29,7 @@ En `subproyecto3/models.py` se definieron:
 - `CategoriaRiesgo` y `AuditoriaVariante`: conservan nombres, importancia,
   costos y riesgos cubiertos del esquema G3.
 - `Interaccion`: vista normalizada de cada candidata, con ID compuesto
-  `etapa:variante`.
+  `etapa:variante` y grupo de exclusividad de la etapa, usado por la Etapa 2.
 - `Entrada`: presupuesto de aceleración, presupuesto conjunto, etapas, flujo,
   riesgos, interacciones y etiqueta del formato (`G3` o `legado`).
 - `Solucion`: estructura general para resultados del proyecto, con serialización

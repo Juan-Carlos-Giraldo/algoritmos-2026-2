@@ -7,6 +7,7 @@ from typing import List
 
 from .cadena_dp import CadenaDP
 from .cargador_validador import cargar_entrada
+from .cobertura import comparar_cobertura
 from .models import Entrada
 
 
@@ -144,6 +145,32 @@ def _crear_recorrido_dp(tabla: List[List[int]], entrada: Entrada) -> List[dict]:
     return recorrido
 
 
+def _crear_traza_dp_cobertura(
+    entrada: Entrada,
+    solucion: dict,
+) -> List[dict]:
+    ids_seleccionados = set(solucion["variantes_auditadas"])
+    riesgos_acumulados = set()
+    costo_acumulado = 0
+    traza = []
+    for interaccion in entrada.interacciones:
+        if interaccion.id not in ids_seleccionados:
+            continue
+        riesgos_nuevos = interaccion.categorias - riesgos_acumulados
+        costo_acumulado += interaccion.costo_auditoria or 0
+        riesgos_acumulados.update(interaccion.categorias)
+        traza.append(
+            {
+                "variante": interaccion.id,
+                "costo": interaccion.costo_auditoria,
+                "riesgos_nuevos": sorted(riesgos_nuevos),
+                "costo_acumulado": costo_acumulado,
+                "riesgos_acumulados": sorted(riesgos_acumulados),
+            }
+        )
+    return traza
+
+
 def _render_decisiones(recorrido: List[dict]) -> str:
     pasos = []
     for paso in reversed(recorrido[:-1]):
@@ -157,7 +184,83 @@ def _render_decisiones(recorrido: List[dict]) -> str:
     return f"<ol class=\"decisions\">{''.join(pasos)}</ol>"
 
 
-def _render_reporte(resultados: List[dict]) -> str:
+def _render_cobertura(cobertura: dict, traza_dp: List[dict]) -> str:
+    filas = []
+    for nombre, etiqueta, tipo_objetivo in (
+        ("no_ponderada", "No ponderada", "variantes"),
+        ("ponderada", "Ponderada", "costo"),
+    ):
+        comparacion = cobertura[nombre]
+        for campo, metodo in (
+            ("exacta", "DP exacta por máscaras"),
+            ("voraz", "Voraz"),
+        ):
+            solucion = comparacion[campo]
+            variantes = ", ".join(solucion["variantes_auditadas"]) or "Ninguna"
+            riesgos = ", ".join(solucion["riesgos_cubiertos"]) or "Ninguno"
+            filas.append(
+                "<tr>"
+                f"<td>{etiqueta}</td>"
+                f"<td>{metodo}</td>"
+                f"<td>{solucion['objetivo']} {tipo_objetivo}</td>"
+                f"<td>{html.escape(variantes)}</td>"
+                f"<td>{html.escape(riesgos)}</td>"
+                "</tr>"
+            )
+
+    filas_traza = []
+    for paso in traza_dp:
+        riesgos_nuevos = ", ".join(paso["riesgos_nuevos"]) or "Ninguno"
+        riesgos_acumulados = ", ".join(paso["riesgos_acumulados"]) or "Ninguno"
+        filas_traza.append(
+            "<tr class=\"path-audit\">"
+            f"<td>{html.escape(paso['variante'])}</td>"
+            f"<td>{paso['costo']}</td>"
+            f"<td>{html.escape(riesgos_nuevos)}</td>"
+            f"<td>{paso['costo_acumulado']}</td>"
+            f"<td>{html.escape(riesgos_acumulados)}</td>"
+            "</tr>"
+        )
+
+    comparacion_ponderada = cobertura["ponderada"]
+    return f"""
+    <section class="audit-section">
+      <h3>Cobertura de riesgos: ponderación y programación dinámica</h3>
+      <p>La DP exacta por máscaras minimiza la cantidad de variantes o el costo
+      ponderado, permitiendo como máximo una variante por etapa. Se compara
+      cada resultado con el voraz.</p>
+      <div class="table-scroll">
+        <table class="coverage-table">
+          <thead><tr><th>Objetivo</th><th>Método</th><th>Resultado</th>
+          <th>Variantes elegidas</th><th>Riesgos cubiertos</th></tr></thead>
+          <tbody>{''.join(filas)}</tbody>
+        </table>
+      </div>
+      <p class="hint">Razón voraz/óptimo ponderada:
+      {comparacion_ponderada['razon_aproximacion']:.4f};
+      H(d) = {comparacion_ponderada['cota_armonica_h_d']:.4f}.
+      {html.escape(comparacion_ponderada['observacion'])}</p>
+      <details>
+        <summary>Ver camino de la solución ponderada por DP</summary>
+        <p class="hint">Las filas resaltadas reconstruyen las variantes
+        seleccionadas por la solución exacta, con el costo y la cobertura
+        acumulados.</p>
+        <div class="table-scroll">
+          <table class="coverage-table">
+            <thead><tr><th>Variante</th><th>Costo</th><th>Riesgos nuevos</th>
+            <th>Costo acumulado</th><th>Riesgos acumulados</th></tr></thead>
+            <tbody>{''.join(filas_traza)}</tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+    """
+
+
+def _render_reporte(
+    resultados: List[dict],
+    comando_generador: str = "generar-ejemplos",
+) -> str:
     tarjetas = []
     for resultado in resultados:
         etapas = ", ".join(resultado["etapas_aceleradas"]) or "Ninguna"
@@ -187,18 +290,19 @@ def _render_reporte(resultados: List[dict]) -> str:
                 <span class="legend-start">●</span> Inicio del recorrido</p>
                 {_render_tabla_dp(resultado['tabla_dp'], resultado['recorrido_dp'])}
               </details>
+              {_render_cobertura(resultado['cobertura_auditoria'], resultado['traza_dp_cobertura_ponderada'])}
               <p class="files">Archivos: <code>{html.escape(resultado['archivo_entrada'])}</code> ·
               <code>{html.escape(resultado['archivo_salida'])}</code></p>
             </section>
             """
         )
 
-    return f"""<!doctype html>
+    documento = f"""<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Resultados de aceleración de etapas</title>
+  <title>Resultados de aceleración y cobertura de auditoría</title>
   <style>
     :root {{ color-scheme: light; font-family: system-ui, Segoe UI, sans-serif; color: #172033; background: #f3f6fb; }}
     body {{ margin: 0; }}
@@ -225,19 +329,72 @@ def _render_reporte(resultados: List[dict]) -> str:
     .legend {{ display: flex; flex-wrap: wrap; gap: 1rem; font-size: .9rem; }}
     .legend-accelerate {{ color: #21834a; }} .legend-skip {{ color: #b77c00; }} .legend-start {{ color: #4875c1; }}
     .decisions {{ line-height: 1.8; }}
+    .audit-section {{ margin-top: 1.5rem; padding-top: .5rem; border-top: 1px solid #dfe5ef; }}
+    .coverage-table {{ width: 100%; }}
+    .coverage-table td {{ text-align: left; vertical-align: top; }}
+    .coverage-table td.path-audit {{ background: #d7f4e3; color: #104c2b; font-weight: 650; }}
     footer {{ max-width: 1100px; margin: 0 auto; padding: 0 1rem 2rem; color: #53627a; font-size: .9rem; }}
   </style>
 </head>
 <body>
   <header>
-    <h1>Resultados: aceleración de la cadena</h1>
-    <p>La programación dinámica elige las etapas que maximizan la reducción total sin superar el presupuesto de aceleración. Las entradas usan el esquema G3 y conservan también el flujo y las opciones de auditoría. Abre cada tabla para consultar todos los presupuestos.</p>
+    <h1>Resultados: aceleración y cobertura de auditoría</h1>
+    <p>El informe presenta la programación dinámica de aceleración, la cobertura de riesgos no ponderada y ponderada, y la comparación entre soluciones exactas y voraces. Abre las secciones para consultar las tablas y el camino de reconstrucción de cada solución.</p>
   </header>
   <main>{''.join(tarjetas)}</main>
-  <footer>Generado por <code>python -m subproyecto3 generar-ejemplos</code>. La tabla DP completa también está en cada archivo JSON de resultados. La Etapa 1 resuelve solo la aceleración; el presupuesto conjunto y las alternativas de auditoría se conservan para etapas posteriores.</footer>
+  <footer>Generado por <code>py -3 -m subproyecto3 {html.escape(comando_generador)}</code>. Los resultados detallados también están en los archivos JSON asociados.</footer>
 </body>
 </html>
 """
+    return "\n".join(line.rstrip() for line in documento.splitlines()) + "\n"
+
+
+def _calcular_resultado(
+    entrada: Entrada,
+    nombre_entrada: str,
+    nombre_salida: str,
+) -> dict:
+    solver = CadenaDP(entrada)
+    tabla = solver.tabla_dp()
+    aceleradas, reduccion, fila_final = solver.reconstruir(tabla)
+    recorrido = _crear_recorrido_dp(tabla, entrada)
+    aceleradas_set = set(aceleradas)
+    costo = sum(
+        etapa.costo_aceleracion
+        for etapa in entrada.etapas
+        if etapa.id in aceleradas_set
+    )
+    cobertura = {
+        "no_ponderada": comparar_cobertura(entrada),
+        "ponderada": comparar_cobertura(entrada, ponderado=True),
+    }
+    return {
+        "entrada": nombre_entrada,
+        "archivo_salida": nombre_salida,
+        "formato_entrada": entrada.formato,
+        "metodo": "programacion_dinamica_0_1",
+        "exacta": True,
+        "presupuesto_aceleracion": entrada.presupuesto,
+        "presupuesto_conjunto": entrada.presupuesto_conjunto,
+        "numero_etapas": len(entrada.etapas),
+        "numero_categorias_riesgo": len(entrada.categorias),
+        "flujo": [
+            {"origen": origen, "destino": destino}
+            for origen, destino in entrada.precedencias
+        ],
+        "costo_aceleracion": costo,
+        "etapas_aceleradas": aceleradas,
+        "reduccion_maxima": reduccion,
+        "duracion_total": solver.duracion_total(aceleradas),
+        "fila_final": fila_final,
+        "tabla_dp": tabla,
+        "recorrido_dp": recorrido,
+        "cobertura_auditoria": cobertura,
+        "traza_dp_cobertura_ponderada": _crear_traza_dp_cobertura(
+            entrada,
+            cobertura["ponderada"]["exacta"],
+        ),
+    }
 
 
 def generar_ejemplos(directorio_salida: str | Path) -> List[Path]:
@@ -257,36 +414,11 @@ def generar_ejemplos(directorio_salida: str | Path) -> List[Path]:
         )
 
         entrada = cargar_entrada(str(archivo_entrada))
-        solver = CadenaDP(entrada)
-        tabla = solver.tabla_dp()
-        aceleradas, reduccion, fila_final = solver.reconstruir(tabla)
-        recorrido = _crear_recorrido_dp(tabla, entrada)
-        costo = sum(
-            etapa.costo_aceleracion
-            for etapa in entrada.etapas
-            if etapa.id in set(aceleradas)
+        resultado = _calcular_resultado(
+            entrada,
+            archivo_entrada.name,
+            archivo_resultado.name,
         )
-        resultado = {
-            "entrada": archivo_entrada.name,
-            "formato_entrada": entrada.formato,
-            "metodo": "programacion_dinamica_0_1",
-            "exacta": True,
-            "presupuesto_aceleracion": entrada.presupuesto,
-            "presupuesto_conjunto": entrada.presupuesto_conjunto,
-            "numero_etapas": len(entrada.etapas),
-            "numero_categorias_riesgo": len(entrada.categorias),
-            "flujo": [
-                {"origen": origen, "destino": destino}
-                for origen, destino in entrada.precedencias
-            ],
-            "costo_aceleracion": costo,
-            "etapas_aceleradas": aceleradas,
-            "reduccion_maxima": reduccion,
-            "duracion_total": solver.duracion_total(aceleradas),
-            "fila_final": fila_final,
-            "tabla_dp": tabla,
-            "recorrido_dp": recorrido,
-        }
         archivo_resultado.write_text(
             json.dumps(resultado, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
@@ -298,7 +430,6 @@ def generar_ejemplos(directorio_salida: str | Path) -> List[Path]:
                 "nombre": nombre,
                 "numero_etapas": numero_etapas,
                 "archivo_entrada": archivo_entrada.name,
-                "archivo_salida": archivo_resultado.name,
             }
         )
         archivos.extend((archivo_entrada, archivo_resultado))
@@ -307,3 +438,38 @@ def generar_ejemplos(directorio_salida: str | Path) -> List[Path]:
     reporte.write_text(_render_reporte(resultados), encoding="utf-8")
     archivos.append(reporte)
     return archivos
+
+
+def generar_informe(
+    archivo_entrada: str | Path,
+    directorio_salida: str | Path,
+) -> List[Path]:
+    entrada_path = Path(archivo_entrada)
+    salida = Path(directorio_salida)
+    salida.mkdir(parents=True, exist_ok=True)
+    entrada = cargar_entrada(
+        str(entrada_path),
+        require_auditoria_costo=True,
+    )
+    archivo_resultado = salida / f"resultado_{entrada_path.stem}.json"
+    resultado = _calcular_resultado(
+        entrada,
+        entrada_path.name,
+        archivo_resultado.name,
+    )
+    archivo_resultado.write_text(
+        json.dumps(resultado, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    tarjeta = {
+        **resultado,
+        "nombre": entrada_path.stem,
+        "numero_etapas": len(entrada.etapas),
+        "archivo_entrada": entrada_path.name,
+    }
+    archivo_reporte = salida / "informe.html"
+    archivo_reporte.write_text(
+        _render_reporte([tarjeta], comando_generador="generar-informe"),
+        encoding="utf-8",
+    )
+    return [archivo_resultado, archivo_reporte]

@@ -42,35 +42,43 @@ anterior se prueba solo para garantizar compatibilidad del cargador.
 | C1-08 | Consulta de fila final | Cada valor para `b ≤ B_acc` coincide con el óptimo de ese presupuesto |
 | C1-09 | Flujo con ramificación | Se rechaza en `cadena`; se reserva para V3 |
 
-## 4. Auditoría G3 y cobertura (RF-20 a RF-24, implementación pendiente)
+## 4. Auditoría G3 y cobertura (RF-20 a RF-24)
 
 | Caso | Descripción | Verificación |
 |---|---|---|
 | C2-01 | Unión de coberturas completas | Cubre todos los IDs de riesgo |
 | C2-02 | Opciones parciales y completas | Costos y riesgos respetan sus registros de entrada |
-| C2-03 | Exclusividad de variantes por etapa | No se escogen dos opciones de auditoría de la misma etapa |
-| C2-04 | Voraz no ponderado | Cubre todo el universo en a lo sumo `min(n,r)` elecciones |
-| C2-05 | Voraz ponderado | Costo/riesgos nuevos se comparan contra fuerza bruta |
-| C2-06 | Cota de aproximación | Razón medida comparada con `H(d)` en instancias pequeñas |
+| C2-03 | Exclusividad de variantes por etapa | La DP y fuerza bruta eligen como máximo una opción por etapa |
+| C2-04 | Voraz no ponderado | Cubre todo el universo en a lo sumo `min(g,r)` elecciones |
+| C2-05 | Voraz ponderado | Costo/riesgos nuevos se comparan contra solución exacta |
+| C2-06 | Cota de aproximación | Reporta razón medida y `H(d)`; no atribuye la garantía clásica a G3 |
+| C2-07 | Instancia G3 completa | DP exacta cubre los 12 riesgos con 4 variantes; fuerza bruta rechaza 35 candidatas |
+| C2-08 | CLI cobertura | Produce JSON en terminal y guarda el archivo solicitado |
 
-## 5. Presupuesto conjunto y DAG (RF-30 a RF-35, implementación pendiente)
+## 5. Presupuesto conjunto y DAG (RF-30 a RF-35)
 
 | Caso | Descripción | Verificación |
 |---|---|---|
-| C3-01 | Presupuesto conjunto G3 | La suma de costo de aceleración y auditoría no supera 100 |
-| C3-02 | No existe cobertura factible | Se informa infactibilidad |
-| C3-03 | Método heurístico | Se reporta factibilidad y pérdida frente al exacto |
-| C3-04 | Mejora local/recocido | Solución factible y reproducible con la misma semilla |
-| C3-05 | Ruta más larga de DAG | Coincide con cálculo manual en grafos pequeños |
-| C3-06 | DAG exacto | Coincide con fuerza bruta en grafos pequeños |
-| C3-07 | DAG heurístico | Es factible y se documenta un caso no óptimo |
-| C3-08 | Comparación de métodos | Incluye objetivo, costos, tiempo y carácter exacto |
+| C3-01 | Presupuesto conjunto G3 | Cubre los 12 riesgos, respeta una variante por etapa y suma de costos ≤ 100; solución exacta: reducción 58 |
+| C3-02 | Presupuesto insuficiente para cobertura | Se informa que no existe solución conjunta factible |
+| C3-03 | Método heurístico | Solución factible; pérdida de reducción medida frente al exacto |
+| C3-04 | Mejora local/recocido | Factibilidad, no empeoramiento de la solución inicial y reproducibilidad con la misma semilla |
+| C3-05 | Ruta más larga de DAG | Coincide con cálculo manual en grafo pequeño |
+| C3-06 | DAG exacto | Se verifica el óptimo en instancia pequeña y se rechaza más de 15 etapas |
+| C3-07 | DAG heurístico | Es factible; instancia con resultado subóptimo documentada en `ETAPA-3.md` |
+| C3-08 | Comparación de métodos | Incluye objetivo, costos, tiempo y carácter exacto; se exporta a JSON |
 
 ## 6. Pruebas automatizadas actuales
 
 `tests/test_stage1.py` cubre la carga y solución G3, el mapeo de la reducción,
 compatibilidad con formato legado, errores de reducción/flujo/riesgos y la
-generación de ejemplos G3 con informe HTML.
+generación de ejemplos G3 con informe HTML. `tests/test_stage2.py` verifica
+exclusividad, fuerza bruta frente a DP, voraces ponderados/no ponderados,
+comparación de cotas, límite de fuerza bruta, exportación CLI e informe HTML
+con resultados ponderados y la reconstrucción de DP. `tests/test_stage3.py`
+verifica la DP conjunta, la infactibilidad, la factibilidad/reproducibilidad de
+las heurísticas, la ruta crítica, el límite de enumeración DAG, el contraejemplo
+no óptimo y la exportación CLI.
 
 Ejecutar desde la raíz del proyecto:
 
@@ -80,10 +88,11 @@ python -m pytest -q
 
 ## 7. Criterios de aceptación del proyecto
 
-1. Pasan todas las pruebas de los requisitos implementados.
+1. Pasan todas las pruebas de los requisitos implementados, incluidos los casos C3.
 2. La DP de la instancia G3 coincide con una referencia exacta y la solución
    respeta `presupuesto_aceleracion_B`.
-3. Al concluir las Etapas 2 y 3, pasan también los casos C2 y C3.
+3. En Etapa 2 pasan los casos C2 y se reporta la comparación empírica con
+   `H(d)` sin afirmar una garantía general bajo exclusividad.
 4. Se generan resultados reproducibles y exportables a JSON.
 5. Las citas de Karp (1972), Johnson (1974), Chvátal (1979) y De et al. (1997)
    se usan solo para las afirmaciones teóricas correspondientes.

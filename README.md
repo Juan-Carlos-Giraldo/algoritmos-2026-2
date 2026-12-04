@@ -12,9 +12,11 @@ Este spec sigue el flujo de desarrollo guiado por especificación: primero se de
 | `04-tareas.md` | Tareas por etapa, dependencias y trazabilidad | Plan |
 | `05-pruebas.md` | Casos de prueba y criterios de aceptación del proyecto | Verificación |
 | `ETAPA-1.md` | Implementación, algoritmo y análisis de eficiencia de la Etapa 1 | Documentación |
+| `ETAPA-2.md` | Implementación, comparación y análisis de cobertura de auditoría | Documentación |
+| `ETAPA-3.md` | Optimización conjunta, heurísticas, DAG y resultados comparativos | Documentación |
 | `entrada_G3_mochila_20_nodos_ejemplo.json` | Entrada de referencia G3 con 20 etapas | Datos |
-| `subproyecto3/` | Implementación ejecutable de la Etapa 1 | Código |
-| `tests/` | Pruebas automatizadas de la Etapa 1 | Verificación |
+| `subproyecto3/` | Implementación ejecutable de las Etapas 1, 2 y 3 | Código |
+| `tests/` | Pruebas automatizadas de las etapas implementadas | Verificación |
 
 ## Flujo
 
@@ -33,8 +35,9 @@ python -m subproyecto3 validar entrada_G3_mochila_20_nodos_ejemplo.json
 python -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json
 ```
 
-Si Windows no reconoce `python`, ejecuta los mismos comandos anteponiendo
-`& 'RUTA\A\python.exe' -m`; por ejemplo, en este entorno:
+Si Windows no reconoce `python`, intenta con el lanzador de Python:
+`py -3 -m subproyecto3 validar entrada_G3_mochila_20_nodos_ejemplo.json`.
+También puedes usar la ruta del ejecutable instalado; en este entorno:
 `& 'C:\Users\jucar\AppData\Local\Programs\Python\Python312\python.exe' -m subproyecto3 generar-ejemplos`.
 
 La entrada G3 separa `presupuesto_aceleracion_B` del presupuesto conjunto. El
@@ -53,10 +56,39 @@ Para guardar la respuesta JSON de una entrada en una carpeta:
 python -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json --salida salidas
 ```
 
+## Usar la Etapa 2
+
+El comando `cobertura` compara el voraz con una solución exacta por DP y
+reporta la razón observada frente a `H(d)`. Para G3 se respeta la regla de
+elegir como máximo una variante por etapa:
+
+```powershell
+python -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json
+python -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json --ponderado
+python -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json --ponderado --salida salidas
+```
+
+La fuerza bruta puede usarse con `--fuerza-bruta` solo para instancias de hasta
+20 candidatas; la entrada G3 de referencia tiene 35 y se resuelve con DP por
+máscaras. La salida aclara que `H(d)` es una comparación empírica para G3,
+pues las variantes excluyentes no satisfacen el modelo estándar de Set Cover.
+Las ejecuciones guardadas aparecen como
+`cobertura_<entrada>_<ponderada|no_ponderada>_<dp|fuerza_bruta>.json` en la
+carpeta indicada.
+
+Si `python` devuelve “Python was not found” en Windows, ejecuta el mismo
+comando con el lanzador disponible:
+
+```powershell
+py -3 -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json
+```
+
 ### Generar ejemplos y el informe HTML
 
 Este comando crea entradas con esquema G3 de 3, 10 y 25 etapas, ejecuta la DP para cada una y
-guarda todas las entradas y respuestas junto con un informe legible en HTML:
+guarda todas las entradas y respuestas junto con un informe legible en HTML.
+El informe incluye la tabla DP de aceleración, resultados exactos y voraces
+ponderados/no ponderados, y el recorrido de la solución ponderada:
 
 ```powershell
 python -m subproyecto3 generar-ejemplos
@@ -71,6 +103,50 @@ expandir la tabla de cada ejemplo. Puedes cambiar la carpeta:
 python -m subproyecto3 generar-ejemplos --salida resultados_demo
 ```
 
+Para crear el mismo informe para una entrada específica, por ejemplo G3, usa:
+
+```powershell
+py -3 -m subproyecto3 generar-informe entrada_G3_mochila_20_nodos_ejemplo.json --salida salidas
+```
+
+El comando genera `salidas/informe.html` y `salidas/resultado_entrada_G3_mochila_20_nodos_ejemplo.json`.
+En el HTML se puede expandir la reconstrucción de la programación dinámica
+ponderada para ver las variantes seleccionadas, su costo acumulado y los
+riesgos nuevos y acumulados.
+
+## Usar la Etapa 3
+
+La optimización conjunta selecciona variantes de auditoría y aceleraciones bajo
+`presupuesto_conjunto_aceleracion_y_auditoria`. `comparar` ejecuta la DP exacta,
+el heurístico voraz, la búsqueda local y el recocido simulado; genera una tabla
+con la reducción, costos, pérdida frente al exacto y tiempo medido:
+
+```powershell
+py -3 -m subproyecto3 conjunto entrada_G3_mochila_20_nodos_ejemplo.json --metodo comparar --semilla 42 --iteraciones 100 --salida salidas
+```
+
+En la instancia de referencia, el exacto logra reducción 58 (duración 443) con
+costo total 100. Las heurísticas evaluadas logran reducción 56 (pérdida 2).
+La salida se guarda como
+`salidas/conjunto_entrada_G3_mochila_20_nodos_ejemplo_comparar.json`.
+También puedes solicitar un solo método con `--metodo exacto`,
+`heuristico`, `mejora_local` o `recocido_simulado`.
+
+El comando `dag` calcula la ruta crítica de un DAG y optimiza aceleraciones.
+La enumeración exacta admite hasta 15 etapas; para grafos mayores usa la
+heurística o solicita explícitamente otro límite:
+
+```powershell
+py -3 -m subproyecto3 dag entrada_G3_mochila_20_nodos_ejemplo.json --metodo heuristico --salida salidas
+py -3 -m subproyecto3 dag mi_entrada_dag.json --metodo comparar --max-etapas 15 --salida salidas
+```
+
+La entrada G3 de referencia es lineal y el método heurístico produce duración
+de ruta crítica 446 con presupuesto de aceleración 72. Para analizar un flujo
+ramificado, usa un JSON G3 o legado cuyas precedencias formen un DAG.
+`ETAPA-3.md` describe una instancia pequeña donde la heurística no alcanza el
+óptimo y documenta los algoritmos y su eficiencia.
+
 Para ejecutar las pruebas automatizadas:
 
 ```powershell
@@ -81,4 +157,4 @@ python -m pytest -q
 
 1. **Etapa 1:** aceleración de la cadena, análoga a la mochila (Parte I).
 2. **Etapa 2:** cobertura mínima de auditoría con algoritmos voraces (Parte II).
-3. **Etapa 3:** combinación de ambas partes con optimización heurística, más la variante de DAG.
+3. **Etapa 3:** optimización conjunta exacta y heurística, más la variante de ruta crítica DAG.

@@ -1,0 +1,62 @@
+{
+  "formato_entrada": "G3",
+  "metodo": "exacto_dp_conjunto",
+  "exacta": true,
+  "presupuesto_conjunto": 100,
+  "costo_auditoria": 24,
+  "costo_aceleracion": 76,
+  "costo_total": 100,
+  "presupuesto_restante": 0,
+  "variantes_auditadas": [
+    "E07:completa",
+    "E17:completa",
+    "E18:completa",
+    "E19:parcial"
+  ],
+  "etapas_aceleradas": [
+    "E03",
+    "E04",
+    "E06",
+    "E08",
+    "E12",
+    "E16"
+  ],
+  "riesgos_cubiertos": [
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "R06",
+    "R07",
+    "R08",
+    "R09",
+    "R10",
+    "R11",
+    "R12"
+  ],
+  "reduccion_total": 58,
+  "duracion_total": 443,
+  "factible": true,
+  "registro": [
+    "Auditar: E07:completa, E17:completa, E18:completa, E19:parcial",
+    "Acelerar: E03, E04, E06, E08, E12, E16",
+    "Costo conjunto: 100"
+  ],
+  "estados_finales_factibles": 56,
+  "tipo_optimizacion": "mascara_riesgos_y_presupuesto",
+  "riesgos_codificados": {
+    "R01": 0,
+    "R02": 1,
+    "R03": 2,
+    "R04": 3,
+    "R05": 4,
+    "R06": 5,
+    "R07": 6,
+    "R08": 7,
+    "R09": 8,
+    "R10": 9,
+    "R11": 10,
+    "R12": 11
+  }
+}

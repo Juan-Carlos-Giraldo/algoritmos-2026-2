@@ -32,29 +32,31 @@ casos inválidos especificados.
 |---|---|---|---|
 | T2.1 | Validar la cobertura total de riesgos G3 y candidatas de auditoría | RF-20 | T1.2 |
 | T2.2 | Implementar el voraz no ponderado con desempate por *id* | RF-21, RNF-03 | T2.1 |
-| T2.3 | Implementar la fuerza bruta de cobertura no ponderada (*n* ≤ 20) | RF-22 | T2.1 |
-| T2.4 | Calcular H(*d*) y comparar la razón contra el óptimo | RF-23 | T2.2, T2.3 |
-| T2.5 | Implementar el voraz ponderado (*a_j* / nuevas_*j*) | RF-24 | T2.1 |
-| T2.6 | Implementar la fuerza bruta ponderada y verificar la cota H(*d*) | RF-24 | T2.5 |
-| T2.7 | Verificar la complejidad O(min(*n*, *r*) · *n* · *r*) con instancias de tamaño creciente | RNF-02 | T2.2 |
+| T2.3 | Implementar fuerza bruta no ponderada acotada a 20 candidatas | RF-22 | T2.1 |
+| T2.4 | Implementar DP exacta por máscaras y comparar la razón con H(*d*) | RF-22, RF-23 | T2.2, T2.3 |
+| T2.5 | Implementar el voraz ponderado (costo / riesgos nuevos) | RF-24 | T2.1 |
+| T2.6 | Implementar la referencia exacta ponderada y comparar resultados | RF-24 | T2.4, T2.5 |
+| T2.7 | Analizar la complejidad del voraz con exclusividad por grupos | RNF-02 | T2.2 |
 | T2.8 | Documentar la reducción desde Cobertura de Vértices (Karp, 1972) | Proposición 4.3.1 | — |
-| T2.9 | Citar Johnson (1974) y Chvátal (1979) en la documentación de H(*d*) | Teorema 4.3.1 y V1 | T2.4 |
-| T2.10 | Pruebas de la Parte II contra fuerza bruta | RF-21 a RF-24, RNF-06 | T2.4, T2.6 |
+| T2.9 | Citar Johnson (1974) y Chvátal (1979), distinguiendo el modelo estándar de G3 | Teorema 4.3.1 y V1 | T2.4 |
+| T2.10 | Probar cobertura, exclusividad, métodos exactos y CLI | RF-21 a RF-24, RNF-06 | T2.4, T2.6 |
 
-**Criterio de cierre de la etapa 2:** T2.10 pasa y ninguna razón medida supera H(*d*).
+**Criterio de cierre de la etapa 2:** T2.10 pasa; cada ejecución informa la
+razón observada frente a H(*d*) y advierte que no es una garantía teórica para
+G3 con exclusividad.
 
-## Etapa 3: combinación mediante optimización heurística
+## Etapa 3: combinación exacta y optimización heurística
 
 **Objetivo de la etapa:** caso conjunto (V2), mejora por optimización, variante DAG (V3) y tabla comparativa.
 
 | ID | Tarea | Requisitos | Depende de |
 |---|---|---|---|
-| T3.1 | Implementar el reparto del presupuesto conjunto G3 respetando variantes por etapa | RF-30 | T1.5, T2.6 |
-| T3.2 | Implementar el método exacto del caso conjunto y la DP con presupuesto restante | RF-30 | T3.1 |
-| T3.3 | Implementar el método heurístico con voraz ponderado | RF-31 | T2.5, T3.1 |
+| T3.1 | Implementar la optimización conjunta bajo presupuesto y exclusividad por etapa | RF-30 | T1.5, T2.6 |
+| T3.2 | Implementar la DP exacta conjunta de máscara de riesgos y presupuesto, con reconstrucción | RF-30 | T3.1 |
+| T3.3 | Implementar el heurístico de voraz ponderado más DP de aceleración | RF-31 | T2.5, T3.1 |
 | T3.4 | Medir la pérdida de reducción del heurístico frente al exacto | RF-31, V2 | T3.2, T3.3 |
-| T3.5 | Implementar búsqueda local con los cuatro movimientos definidos | RF-32 | T3.3 |
-| T3.6 | Implementar recocido simulado sobre los mismos movimientos | RF-32 | T3.5 |
+| T3.5 | Implementar búsqueda local con vecinos de adición, retiro e intercambio y recálculo DP | RF-32 | T3.3 |
+| T3.6 | Implementar recocido simulado reproducible sobre los mismos vecinos | RF-32 | T3.5 |
 | T3.7 | Fijar semillas y verificar reproducibilidad | RNF-03 | T3.5, T3.6 |
 | T3.8 | Implementar la duración del DAG con programación dinámica en orden topológico | RF-33 | T1.1 |
 | T3.9 | Implementar la enumeración exacta del DAG (*n* ≤ 15) | RF-34 | T3.8 |
@@ -64,6 +66,12 @@ casos inválidos especificados.
 | T3.13 | Pruebas de integración de todos los métodos | RNF-06 | T3.12 |
 
 **Criterio de cierre de la etapa 3:** T3.13 pasa, la tabla de T3.12 está generada y existe la instancia documentada de T3.11.
+
+**Ejecución realizada:** las tareas T3.1–T3.13 están implementadas y
+verificadas. En G3, el método exacto obtiene reducción 58 con costo conjunto
+100; el voraz, la búsqueda local y el recocido obtienen reducción 56. La
+instancia de DAG de tres etapas confirma que la heurística no siempre alcanza
+el óptimo exacto. Los detalles y resultados están en `ETAPA-3.md`.
 
 ## Resumen de cobertura de requisitos
 

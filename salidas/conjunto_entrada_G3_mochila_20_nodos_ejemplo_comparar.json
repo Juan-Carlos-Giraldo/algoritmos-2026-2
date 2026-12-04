@@ -1,0 +1,261 @@
+{
+  "presupuesto_conjunto": 100,
+  "resultados": {
+    "exacto": {
+      "formato_entrada": "G3",
+      "metodo": "exacto_dp_conjunto",
+      "exacta": true,
+      "presupuesto_conjunto": 100,
+      "costo_auditoria": 24,
+      "costo_aceleracion": 76,
+      "costo_total": 100,
+      "presupuesto_restante": 0,
+      "variantes_auditadas": [
+        "E07:completa",
+        "E17:completa",
+        "E18:completa",
+        "E19:parcial"
+      ],
+      "etapas_aceleradas": [
+        "E03",
+        "E04",
+        "E06",
+        "E08",
+        "E12",
+        "E16"
+      ],
+      "riesgos_cubiertos": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12"
+      ],
+      "reduccion_total": 58,
+      "duracion_total": 443,
+      "factible": true,
+      "registro": [
+        "Auditar: E07:completa, E17:completa, E18:completa, E19:parcial",
+        "Acelerar: E03, E04, E06, E08, E12, E16",
+        "Costo conjunto: 100"
+      ],
+      "estados_finales_factibles": 56,
+      "tipo_optimizacion": "mascara_riesgos_y_presupuesto",
+      "riesgos_codificados": {
+        "R01": 0,
+        "R02": 1,
+        "R03": 2,
+        "R04": 3,
+        "R05": 4,
+        "R06": 5,
+        "R07": 6,
+        "R08": 7,
+        "R09": 8,
+        "R10": 9,
+        "R11": 10,
+        "R12": 11
+      }
+    },
+    "heuristico": {
+      "formato_entrada": "G3",
+      "metodo": "heuristico_voraz_ponderado_dp_aceleracion",
+      "exacta": false,
+      "presupuesto_conjunto": 100,
+      "costo_auditoria": 26,
+      "costo_aceleracion": 74,
+      "costo_total": 100,
+      "presupuesto_restante": 0,
+      "variantes_auditadas": [
+        "E01:completa",
+        "E03:parcial",
+        "E06:completa",
+        "E16:completa"
+      ],
+      "etapas_aceleradas": [
+        "E02",
+        "E03",
+        "E06",
+        "E08",
+        "E10",
+        "E11"
+      ],
+      "riesgos_cubiertos": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12"
+      ],
+      "reduccion_total": 56,
+      "duracion_total": 445,
+      "factible": true,
+      "registro": [
+        "Auditar: E01:completa, E03:parcial, E06:completa, E16:completa",
+        "Acelerar: E02, E03, E06, E08, E10, E11",
+        "Costo conjunto: 100",
+        "Cobertura de auditoría obtenida con voraz ponderado"
+      ]
+    },
+    "mejora_local": {
+      "formato_entrada": "G3",
+      "metodo": "mejora_local",
+      "exacta": false,
+      "presupuesto_conjunto": 100,
+      "costo_auditoria": 26,
+      "costo_aceleracion": 74,
+      "costo_total": 100,
+      "presupuesto_restante": 0,
+      "variantes_auditadas": [
+        "E01:completa",
+        "E03:parcial",
+        "E06:completa",
+        "E16:completa"
+      ],
+      "etapas_aceleradas": [
+        "E02",
+        "E03",
+        "E06",
+        "E08",
+        "E10",
+        "E11"
+      ],
+      "riesgos_cubiertos": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12"
+      ],
+      "reduccion_total": 56,
+      "duracion_total": 445,
+      "factible": true,
+      "registro": [
+        "Auditar: E01:completa, E03:parcial, E06:completa, E16:completa",
+        "Acelerar: E02, E03, E06, E08, E10, E11",
+        "Costo conjunto: 100",
+        "Cobertura de auditoría obtenida con voraz ponderado",
+        "Iteraciones de mejora local: 0; no empeora la inicial"
+      ],
+      "iteraciones_ejecutadas": 0
+    },
+    "recocido_simulado": {
+      "formato_entrada": "G3",
+      "metodo": "recocido_simulado",
+      "exacta": false,
+      "presupuesto_conjunto": 100,
+      "costo_auditoria": 26,
+      "costo_aceleracion": 74,
+      "costo_total": 100,
+      "presupuesto_restante": 0,
+      "variantes_auditadas": [
+        "E01:completa",
+        "E03:parcial",
+        "E06:completa",
+        "E16:completa"
+      ],
+      "etapas_aceleradas": [
+        "E02",
+        "E03",
+        "E06",
+        "E08",
+        "E10",
+        "E11"
+      ],
+      "riesgos_cubiertos": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12"
+      ],
+      "reduccion_total": 56,
+      "duracion_total": 445,
+      "factible": true,
+      "registro": [
+        "Auditar: E01:completa, E03:parcial, E06:completa, E16:completa",
+        "Acelerar: E02, E03, E06, E08, E10, E11",
+        "Costo conjunto: 100",
+        "Cobertura de auditoría obtenida con voraz ponderado",
+        "Semilla 42; iteraciones: 100; mejor solución conserva la calidad inicial o la mejora"
+      ],
+      "semilla": 42,
+      "iteraciones_ejecutadas": 100
+    }
+  },
+  "tabla_comparativa": [
+    {
+      "metodo": "exacto",
+      "reduccion_total": 58,
+      "duracion_total": 443,
+      "costo_aceleracion": 76,
+      "costo_auditoria": 24,
+      "costo_total": 100,
+      "perdida_reduccion_vs_exacto": 0,
+      "tiempo_segundos": 1.4725503000081517,
+      "exacta": true
+    },
+    {
+      "metodo": "heuristico",
+      "reduccion_total": 56,
+      "duracion_total": 445,
+      "costo_aceleracion": 74,
+      "costo_auditoria": 26,
+      "costo_total": 100,
+      "perdida_reduccion_vs_exacto": 2,
+      "tiempo_segundos": 0.0008350000134669244,
+      "exacta": false
+    },
+    {
+      "metodo": "mejora_local",
+      "reduccion_total": 56,
+      "duracion_total": 445,
+      "costo_aceleracion": 74,
+      "costo_auditoria": 26,
+      "costo_total": 100,
+      "perdida_reduccion_vs_exacto": 2,
+      "tiempo_segundos": 0.007827700028428808,
+      "exacta": false
+    },
+    {
+      "metodo": "recocido_simulado",
+      "reduccion_total": 56,
+      "duracion_total": 445,
+      "costo_aceleracion": 74,
+      "costo_auditoria": 26,
+      "costo_total": 100,
+      "perdida_reduccion_vs_exacto": 2,
+      "tiempo_segundos": 0.0190506000071764,
+      "exacta": false
+    }
+  ],
+  "semilla": 42,
+  "iteraciones_recocido": 100
+}

@@ -1,0 +1,41 @@
+{
+  "formato_entrada": "G3",
+  "metodo": "heuristico_ruta_critica",
+  "exacta": false,
+  "presupuesto_aceleracion": 72,
+  "costo_aceleracion": 72,
+  "presupuesto_restante": 0,
+  "etapas_aceleradas": [
+    "E02",
+    "E03",
+    "E04",
+    "E06",
+    "E08",
+    "E12"
+  ],
+  "reduccion_ruta_critica": 55,
+  "duracion_ruta_critica": 446,
+  "ruta_critica": [
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E05",
+    "E06",
+    "E07",
+    "E08",
+    "E09",
+    "E10",
+    "E11",
+    "E12",
+    "E13",
+    "E14",
+    "E15",
+    "E16",
+    "E17",
+    "E18",
+    "E19",
+    "E20"
+  ],
+  "factible": true
+}

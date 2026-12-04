@@ -78,7 +78,18 @@ def test_rechaza_flujo_que_no_corresponde_a_la_cadena(tmp_path):
     ruta = tmp_path / "flujo_invalido.json"
     ruta.write_text(json.dumps(payload), encoding="utf-8")
 
+    entrada = cargar_entrada(str(ruta))
     with pytest.raises(EntradaInvalidaError, match="flujo"):
+        CadenaDP(entrada)
+
+
+def test_rechaza_ciclo_en_flujo_g3(tmp_path):
+    payload = json.loads(ENTRADA_G3.read_text(encoding="utf-8"))
+    payload["flujo"].append({"origen": "E20", "destino": "E01"})
+    ruta = tmp_path / "flujo_con_ciclo.json"
+    ruta.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(EntradaInvalidaError, match="ciclo"):
         cargar_entrada(str(ruta))
 
 
@@ -190,3 +201,7 @@ def test_generador_usa_esquema_g3_y_genera_informe(tmp_path):
     assert "25 etapas" in informe
     assert "Presupuesto conjunto" in informe
     assert "path-accelerate" in informe
+    assert "Cobertura de riesgos: ponderación y programación dinámica" in informe
+    assert "DP exacta por máscaras" in informe
+    assert "path-audit" in informe
+    assert "H(d)" in informe

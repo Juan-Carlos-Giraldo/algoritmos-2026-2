@@ -2,11 +2,14 @@ from __future__ import annotations
 
 from typing import List, Sequence, Tuple
 
+from .cargador_validador import validar_cadena_entrada
 from .models import Entrada
 
 
 class CadenaDP:
     def __init__(self, entrada: Entrada):
+        if entrada.formato == "G3":
+            validar_cadena_entrada(entrada)
         self.entrada = entrada
 
     def tabla_dp(self) -> List[List[int]]:

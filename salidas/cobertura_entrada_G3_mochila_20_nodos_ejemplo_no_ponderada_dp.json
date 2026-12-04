@@ -1,0 +1,68 @@
+{
+  "formato_entrada": "G3",
+  "ponderada": false,
+  "exacta": {
+    "metodo": "dp_mascara_riesgos",
+    "exacta": true,
+    "ponderada": false,
+    "variantes_auditadas": [
+      "E01:completa",
+      "E03:completa",
+      "E05:completa",
+      "E10:completa"
+    ],
+    "cantidad_variantes": 4,
+    "costo_auditoria": 29,
+    "riesgos_cubiertos": [
+      "R01",
+      "R02",
+      "R03",
+      "R04",
+      "R05",
+      "R06",
+      "R07",
+      "R08",
+      "R09",
+      "R10",
+      "R11",
+      "R12"
+    ],
+    "objetivo": 4,
+    "tipo_objetivo": "cantidad"
+  },
+  "voraz": {
+    "metodo": "voraz_no_ponderado",
+    "exacta": false,
+    "ponderada": false,
+    "variantes_auditadas": [
+      "E01:completa",
+      "E03:completa",
+      "E06:completa",
+      "E16:completa"
+    ],
+    "cantidad_variantes": 4,
+    "costo_auditoria": 29,
+    "riesgos_cubiertos": [
+      "R01",
+      "R02",
+      "R03",
+      "R04",
+      "R05",
+      "R06",
+      "R07",
+      "R08",
+      "R09",
+      "R10",
+      "R11",
+      "R12"
+    ],
+    "objetivo": 4,
+    "tipo_objetivo": "cantidad"
+  },
+  "razon_aproximacion": 1.0,
+  "d_max": 4,
+  "cota_armonica_h_d": 2.0833333333333335,
+  "cumple_cota_armonica_medida": true,
+  "garantia_teorica_h_d_aplicable": false,
+  "observacion": "La cota H(d) es garantía teórica para Set Cover sin grupos mutuamente excluyentes; con variantes por etapa este valor se reporta solo como comparación empírica."
+}
