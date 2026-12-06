@@ -14,6 +14,8 @@ Este spec sigue el flujo de desarrollo guiado por especificación: primero se de
 | `ETAPA-1.md` | Implementación, algoritmo y análisis de eficiencia de la Etapa 1 | Documentación |
 | `ETAPA-2.md` | Implementación, comparación y análisis de cobertura de auditoría | Documentación |
 | `ETAPA-3.md` | Optimización conjunta, heurísticas, DAG y resultados comparativos | Documentación |
+| `informe_tecnico_etapa1.md` | Informe técnico ampliado de las partes 1, 2 y 3; reducción, cotas y experimentos | Informe |
+| `medir_complejidad.py` | Experimentos cronometrados de algoritmos y verificación empírica de `H_r` | Herramienta |
 | `entrada_G3_mochila_20_nodos_ejemplo.json` | Entrada de referencia G3 con 20 etapas | Datos |
 | `subproyecto3/` | Implementación ejecutable de las Etapas 1, 2 y 3 | Código |
 | `tests/` | Pruebas automatizadas de las etapas implementadas | Verificación |
@@ -31,8 +33,8 @@ Este spec sigue el flujo de desarrollo guiado por especificación: primero se de
 Se necesita Python 3.10 o posterior. Desde la carpeta del proyecto, ejecuta:
 
 ```powershell
-python -m subproyecto3 validar entrada_G3_mochila_20_nodos_ejemplo.json
-python -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json
+py -3 -m subproyecto3 validar entrada_G3_mochila_20_nodos_ejemplo.json
+py -3 -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json
 ```
 
 Si Windows no reconoce `python`, intenta con el lanzador de Python:
@@ -47,13 +49,13 @@ presupuesto conjunto y los datos de auditoría.
 Para comprobar la solución con fuerza bruta en entradas pequeñas:
 
 ```powershell
-python -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json --comparar-fuerza-bruta
+py -3 -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json --comparar-fuerza-bruta
 ```
 
 Para guardar la respuesta JSON de una entrada en una carpeta:
 
 ```powershell
-python -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json --salida salidas
+py -3 -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json --salida salidas
 ```
 
 ## Usar la Etapa 2
@@ -63,9 +65,9 @@ reporta la razón observada frente a `H(d)`. Para G3 se respeta la regla de
 elegir como máximo una variante por etapa:
 
 ```powershell
-python -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json
-python -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json --ponderado
-python -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json --ponderado --salida salidas
+py -3 -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json
+py -3 -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json --ponderado
+py -3 -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json --ponderado --salida salidas
 ```
 
 La fuerza bruta puede usarse con `--fuerza-bruta` solo para instancias de hasta
@@ -75,6 +77,10 @@ pues las variantes excluyentes no satisfacen el modelo estándar de Set Cover.
 Las ejecuciones guardadas aparecen como
 `cobertura_<entrada>_<ponderada|no_ponderada>_<dp|fuerza_bruta>.json` en la
 carpeta indicada.
+
+La garantía armónica \(H_r\) se contrastó además en 900 instancias aleatorias
+de Set Cover estándar sin exclusividad. Los resultados reproducibles, los
+tiempos y las gráficas se explican en [informe_tecnico_etapa1.md](./informe_tecnico_etapa1.md).
 
 Si `python` devuelve “Python was not found” en Windows, ejecuta el mismo
 comando con el lanzador disponible:
@@ -91,7 +97,7 @@ El informe incluye la tabla DP de aceleración, resultados exactos y voraces
 ponderados/no ponderados, y el recorrido de la solución ponderada:
 
 ```powershell
-python -m subproyecto3 generar-ejemplos
+py -3 -m subproyecto3 generar-ejemplos
 ```
 
 Los archivos quedan en `salidas/`: tres `ejemplo_*.json`, tres
@@ -100,7 +106,7 @@ Los archivos quedan en `salidas/`: tres `ejemplo_*.json`, tres
 expandir la tabla de cada ejemplo. Puedes cambiar la carpeta:
 
 ```powershell
-python -m subproyecto3 generar-ejemplos --salida resultados_demo
+py -3 -m subproyecto3 generar-ejemplos --salida resultados_demo
 ```
 
 Para crear el mismo informe para una entrada específica, por ejemplo G3, usa:
@@ -147,10 +153,27 @@ ramificado, usa un JSON G3 o legado cuyas precedencias formen un DAG.
 `ETAPA-3.md` describe una instancia pequeña donde la heurística no alcanza el
 óptimo y documenta los algoritmos y su eficiencia.
 
+## Validación experimental y gráficas
+
+Se requiere Python 3.10+ y la dependencia de visualización declarada en
+`requirements.txt`. Instálala y ejecuta el medidor:
+
+```powershell
+py -3 -m pip install -r requirements.txt
+py -3 medir_complejidad.py --salida salidas/validacion_experimental --semilla 20261206 --repeticiones 3 --instancias-cota 100
+```
+
+El programa mide voraz, DP por máscaras, métodos conjuntos y DAG, y guarda
+CSV/JSON más `tiempo_vs_n.png`, `voraz_complejidad_nr2.png` y
+`razon_voraz_vs_Hr.png`. La verificación usa instancias estándar sin grupos;
+no extrapola la cota teórica a las variantes excluyentes de G3. Consulta
+[el informe técnico](./informe_tecnico_etapa1.md) para la prueba y la
+interpretación de resultados.
+
 Para ejecutar las pruebas automatizadas:
 
 ```powershell
-python -m pytest -q
+py -3 -m pytest -q
 ```
 
 ## Etapas de desarrollo

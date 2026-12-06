@@ -43,7 +43,9 @@ casos inválidos especificados.
 
 **Criterio de cierre de la etapa 2:** T2.10 pasa; cada ejecución informa la
 razón observada frente a H(*d*) y advierte que no es una garantía teórica para
-G3 con exclusividad.
+G3 con exclusividad. El experimento complementario mide 900 instancias
+estándar sin grupos contra H_r y compara los tiempos del voraz con
+O(n·r²); el protocolo y sus gráficas están en `informe_tecnico_etapa1.md`.
 
 ## Etapa 3: combinación exacta y optimización heurística
 

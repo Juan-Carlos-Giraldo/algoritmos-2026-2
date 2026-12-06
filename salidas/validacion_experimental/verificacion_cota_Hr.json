@@ -1,0 +1,93 @@
+{
+  "seed": 20261206,
+  "trials_per_r": 100,
+  "total_trials": 900,
+  "instances_have_exclusivity_groups": false,
+  "maximum_observed_ratio": 1.5,
+  "maximum_ratio_over_H_r": 0.72,
+  "violations": [],
+  "all_trials_within_H_r": true,
+  "by_risk_count": [
+    {
+      "r": 4,
+      "trials": 100,
+      "H_r": 2.0833333333333335,
+      "maximum_ratio": 1.5,
+      "mean_ratio": 1.02,
+      "mean_d_max": 2.68,
+      "violations": 0
+    },
+    {
+      "r": 5,
+      "trials": 100,
+      "H_r": 2.283333333333333,
+      "maximum_ratio": 1.5,
+      "mean_ratio": 1.0283333333333333,
+      "mean_d_max": 3.4,
+      "violations": 0
+    },
+    {
+      "r": 6,
+      "trials": 100,
+      "H_r": 2.45,
+      "maximum_ratio": 1.5,
+      "mean_ratio": 1.03,
+      "mean_d_max": 3.89,
+      "violations": 0
+    },
+    {
+      "r": 7,
+      "trials": 100,
+      "H_r": 2.592857142857143,
+      "maximum_ratio": 1.5,
+      "mean_ratio": 1.0383333333333333,
+      "mean_d_max": 4.37,
+      "violations": 0
+    },
+    {
+      "r": 8,
+      "trials": 100,
+      "H_r": 2.717857142857143,
+      "maximum_ratio": 1.5,
+      "mean_ratio": 1.0358333333333334,
+      "mean_d_max": 4.92,
+      "violations": 0
+    },
+    {
+      "r": 9,
+      "trials": 100,
+      "H_r": 2.828968253968254,
+      "maximum_ratio": 1.5,
+      "mean_ratio": 1.0466666666666666,
+      "mean_d_max": 5.5,
+      "violations": 0
+    },
+    {
+      "r": 10,
+      "trials": 100,
+      "H_r": 2.9289682539682538,
+      "maximum_ratio": 1.5,
+      "mean_ratio": 1.0583333333333333,
+      "mean_d_max": 6.07,
+      "violations": 0
+    },
+    {
+      "r": 11,
+      "trials": 100,
+      "H_r": 3.019877344877345,
+      "maximum_ratio": 1.5,
+      "mean_ratio": 1.0375,
+      "mean_d_max": 6.51,
+      "violations": 0
+    },
+    {
+      "r": 12,
+      "trials": 100,
+      "H_r": 3.103210678210678,
+      "maximum_ratio": 1.3333333333333333,
+      "mean_ratio": 1.06,
+      "mean_d_max": 6.95,
+      "violations": 0
+    }
+  ]
+}

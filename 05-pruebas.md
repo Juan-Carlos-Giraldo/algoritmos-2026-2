@@ -40,7 +40,7 @@ anterior se prueba solo para garantizar compatibilidad del cargador.
 | C1-06 | Instancias pequeñas | DP coincide con fuerza bruta para todas las selecciones |
 | C1-07 | Reconstrucción | Suma de costos ≤ presupuesto y suma de reducciones = `DP[n][B_acc]` |
 | C1-08 | Consulta de fila final | Cada valor para `b ≤ B_acc` coincide con el óptimo de ese presupuesto |
-| C1-09 | Flujo con ramificación | Se rechaza en `cadena`; se reserva para V3 |
+| C1-09 | Flujo con ramificación | Se rechaza en `cadena` y se evalúa con los comandos `dag` de V3 |
 
 ## 4. Auditoría G3 y cobertura (RF-20 a RF-24)
 
@@ -54,6 +54,9 @@ anterior se prueba solo para garantizar compatibilidad del cargador.
 | C2-06 | Cota de aproximación | Reporta razón medida y `H(d)`; no atribuye la garantía clásica a G3 |
 | C2-07 | Instancia G3 completa | DP exacta cubre los 12 riesgos con 4 variantes; fuerza bruta rechaza 35 candidatas |
 | C2-08 | CLI cobertura | Produce JSON en terminal y guarda el archivo solicitado |
+| C2-09 | Experimento estándar de la cota | 900 instancias sin exclusividad, óptimo por DP, razón voraz/óptimo ≤ `H_r` en todas las instancias |
+| C2-10 | Crecimiento del voraz | Cronometra varios `n,r` y contrasta el crecimiento medido con `O(n·r²)`; genera PNG |
+| C2-11 | DP por máscaras | Registra medianas para varios `r` y genera la curva tiempo/tamaño de universo |
 
 ## 5. Presupuesto conjunto y DAG (RF-30 a RF-35)
 
@@ -67,6 +70,7 @@ anterior se prueba solo para garantizar compatibilidad del cargador.
 | C3-06 | DAG exacto | Se verifica el óptimo en instancia pequeña y se rechaza más de 15 etapas |
 | C3-07 | DAG heurístico | Es factible; instancia con resultado subóptimo documentada en `ETAPA-3.md` |
 | C3-08 | Comparación de métodos | Incluye objetivo, costos, tiempo y carácter exacto; se exporta a JSON |
+| C3-09 | Medición de conjunto/DAG | Registra tiempos con tamaños escalables y genera gráficas |
 
 ## 6. Pruebas automatizadas actuales
 
@@ -80,10 +84,16 @@ verifica la DP conjunta, la infactibilidad, la factibilidad/reproducibilidad de
 las heurísticas, la ruta crítica, el límite de enumeración DAG, el contraejemplo
 no óptimo y la exportación CLI.
 
+La validación experimental reproducible se ejecuta aparte con
+`py -3 medir_complejidad.py`; su salida verificable incluye CSV, JSON y
+gráficas PNG en `salidas/validacion_experimental/`. El informe
+`informe_tecnico_etapa1.md` explica la semilla, los tamaños, la deducción de
+`O(n·r²)`, la prueba formal de reducción y la comparación con `H_r`.
+
 Ejecutar desde la raíz del proyecto:
 
 ```powershell
-python -m pytest -q
+py -3 -m pytest -q
 ```
 
 ## 7. Criterios de aceptación del proyecto

@@ -68,11 +68,11 @@ elige auditorías ni consume el presupuesto conjunto.
 El módulo ejecutable `subproyecto3` ofrece estos comandos:
 
 ```powershell
-python -m subproyecto3 validar entrada_G3_mochila_20_nodos_ejemplo.json
-python -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json
-python -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json --comparar-fuerza-bruta
-python -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json --salida salidas
-python -m subproyecto3 generar-ejemplos
+py -3 -m subproyecto3 validar entrada_G3_mochila_20_nodos_ejemplo.json
+py -3 -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json
+py -3 -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json --comparar-fuerza-bruta
+py -3 -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json --salida salidas
+py -3 -m subproyecto3 generar-ejemplos
 ```
 
 `generar-ejemplos` crea instancias de 3, 10 y 25 etapas, ejecuta el algoritmo y
@@ -266,7 +266,7 @@ resultados e informe HTML.
 Ejecución de pruebas utilizada:
 
 ```powershell
-python -m pytest -q
+py -3 -m pytest -q
 ```
 
 Las pruebas se ejecutan con el comando anterior; el número vigente de pruebas

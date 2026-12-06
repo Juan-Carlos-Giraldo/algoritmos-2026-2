@@ -135,6 +135,16 @@ exclusividad por etapa de G3 introduce restricciones de grupos; por ello el
 programa presenta \(H(d)\) y la razón voraz/óptimo como comparación empírica,
 sin atribuirle esa garantía teórica al caso G3.
 
+Como contraste de complejidad, para \(n\) candidatas independientes y \(r\)
+riesgos el voraz escanea \(n\) conjuntos y considera hasta \(r\) elementos en
+cada una de como máximo \(r\) rondas: \(T(n,r)=O(nr^2)\). La cota más detallada
+para exclusividad es \(O(\min(g,r)(m+g)r)\); con \(g=m=n\) queda contenida en
+\(O(nr^2)\). El experimento `medir_complejidad.py` también probó \(H_r\) en
+900 instancias aleatorias de Set Cover estándar sin exclusividad, comparando
+cada voraz con el óptimo de la DP. No hubo razones mayores a \(H_r\); esto es
+verificación empírica del conjunto de pruebas, no una prueba adicional ni una
+garantía para G3.
+
 ## Caso conjunto y presupuesto compartido
 
 La Etapa 3 usa
@@ -215,6 +225,10 @@ La implementación y los resultados de esta etapa se detallan en `ETAPA-2.md`.
 
 Los detalles de implementación, comandos y resultados medidos están en
 `ETAPA-3.md`.
+
+La validación de tiempo y cota, con gráficas PNG y el informe técnico unificado,
+está en `informe_tecnico_etapa1.md`. Las mediciones no sustituyen los análisis
+asintóticos ni la demostración armónica.
 
 ## Referencias teóricas indicadas por el proyecto
 

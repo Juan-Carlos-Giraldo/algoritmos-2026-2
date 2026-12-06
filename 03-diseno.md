@@ -169,11 +169,22 @@ cuesta O(*m* · 2^*m*) tiempo y O(*m*) espacio. El voraz hace a lo sumo
 min(*g*, *r*) selecciones; al revisar candidatas y factibilidad por grupos,
 cuesta O(min(*g*, *r*) · (*m*+*g*) · *r*) con máscaras de bits.
 
+Para Set Cover estándar sin exclusividad, cada candidata forma un grupo:
+*m*=*g*=*n*. Así la expresión queda
+O(*n* · *r* · min(*n*,*r*)) ⊆ O(*n* · *r*²), la notación usada en el
+análisis experimental. En cada ronda se escanean *n* conjuntos y se evalúan
+hasta *r* elementos nuevos; como hay a lo sumo *r* rondas, se obtiene
+directamente O(*n* · *r*²).
+
 **Verificación y cota.** `comparar_cobertura` informa la razón
 solución/óptimo y `H(d) = Σ_{k=1}^{d} 1/k`, donde *d* es la mayor cobertura de
 una candidata. Para Set Cover estándar sin exclusividad, H(*d*) es una cota
 teórica del voraz. Con grupos excluyentes (como en G3), solo se reporta la
 comparación empírica: la garantía estándar no se transfiere automáticamente.
+El experimento reproducible de `medir_complejidad.py` contrasta además la
+cota en Set Cover estándar sin grupos, usando 900 instancias para revisar
+empíricamente `H_r`. Sus resultados y la prueba armónica están en
+`informe_tecnico_etapa1.md`.
 
 ### 3.4 `conjunto` (etapa 3)
 
@@ -237,12 +248,12 @@ calidad/tiempo para sus respectivos métodos.
 Para la entrada de referencia de G3:
 
 ```
-python -m subproyecto3 validar entrada_G3_mochila_20_nodos_ejemplo.json
-python -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json
-python -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json
-python -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json --ponderado --salida salidas
-python -m subproyecto3 conjunto entrada_G3_mochila_20_nodos_ejemplo.json --metodo comparar --salida salidas
-python -m subproyecto3 dag entrada_G3_mochila_20_nodos_ejemplo.json --metodo heuristico --salida salidas
+py -3 -m subproyecto3 validar entrada_G3_mochila_20_nodos_ejemplo.json
+py -3 -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json
+py -3 -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json
+py -3 -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json --ponderado --salida salidas
+py -3 -m subproyecto3 conjunto entrada_G3_mochila_20_nodos_ejemplo.json --metodo comparar --salida salidas
+py -3 -m subproyecto3 dag entrada_G3_mochila_20_nodos_ejemplo.json --metodo heuristico --salida salidas
 ```
 
 ## 6. Decisiones de diseño

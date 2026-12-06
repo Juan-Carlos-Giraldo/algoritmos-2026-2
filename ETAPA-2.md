@@ -101,19 +101,68 @@ etapa, una restricción de grupos que altera ese modelo. Por ello, el programa
 informa `H(d)` y la razón medida, pero no presenta `H(d)` como una garantía
 teórica para esta instancia.
 
-La reducción de Cobertura de Vértices a Set Cover (cada vértice es una
-candidata que cubre sus aristas incidentes) respalda la dificultad del modelo
-estándar; no elimina ni analiza por sí sola la restricción adicional de grupos
-de G3.
+### Reducción formal desde Cobertura de Vértices
+
+Dada una instancia \(G=(V,E)\), se toma \(U=E\) y se crea un conjunto
+\(S_v=\{e\in E:e\text{ incide en }v\}\) para cada vértice. Esta construcción
+cuesta tiempo polinomial, \(O(|V|+|E|)\) con listas de adyacencia.
+
+Si \(C\subseteq V\) es una cobertura de vértices, cada arista tiene un extremo
+en \(C\), luego pertenece al conjunto correspondiente y los \(S_v\) para
+\(v\in C\) cubren \(U\). Recíprocamente, si una familia de conjuntos cubre
+\(U\), los vértices asociados inciden en cada arista y forman una cobertura
+de vértices de igual tamaño. Así,
+\[
+\operatorname{VC}(G)\le k
+\iff
+\operatorname{SetCover}(U,\{S_v:v\in V\})\le k.
+\]
+La reducción prueba NP-dificultad del Set Cover estándar. No introduce la
+exclusividad entre variantes que modela G3.
+
+### Deducción de la complejidad voraz
+
+Sea \(n\) la cantidad de candidatas y \(r\) la cantidad de riesgos. En una
+iteración se recorren las \(n\) candidatas; calcular cuántos riesgos nuevos
+cubre cada una cuesta hasta \(O(r)\), así que la selección cuesta \(O(nr)\).
+Cada iteración incorpora al menos un riesgo nuevo, por lo que hay como máximo
+\(r\) iteraciones. De aquí:
+\[
+T(n,r)\le r\cdot O(nr)=O(nr^2).
+\]
+El análisis de la implementación con grupos exclusivos, con \(m\) candidatas
+y \(g\) grupos, es \(O(\min(g,r)(m+g)r)\). En Set Cover estándar,
+\(m=g=n\), por lo que se obtiene
+\(O(nr\min(n,r))\subseteq O(nr^2)\). La primera expresión contempla el costo
+de filtrar decisiones que impedirían terminar la cobertura; la segunda es la
+cota simplificada solicitada para \(n\) candidatos y \(r\) riesgos.
+
+## Validación empírica de \(H_r\)
+
+El experimento separado del caso G3 generó 100 instancias sin exclusividad
+para cada \(r=4,\ldots,12\) (900 en total) y calculó el óptimo con la DP por
+máscaras. La máxima razón voraz/óptimo fue 1.5; la mayor fracción
+razón/\(H_r\) fue 0.72; no hubo violaciones. Esto contrasta empíricamente, no
+demuestra, la garantía universal.
+
+La garantía se formula para el Set Cover estándar. Si \(d\) es el máximo
+tamaño de una candidata, la cota más ajustada es \(H_d\), y \(d\le r\)
+implica \(H_d\le H_r\). La prueba de cargos armónicos y el protocolo
+reproducible están en `informe_tecnico_etapa1.md`. Las instancias G3 con exclusividad
+siguen siendo comparaciones empíricas y no heredan automáticamente esa
+garantía.
+
+Los tiempos, los datos completos y las figuras generadas se guardan bajo
+`salidas/validacion_experimental/`.
 
 ## Ejecución y resultado de la instancia G3
 
 Desde la raíz del proyecto:
 
 ```powershell
-python -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json
-python -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json --ponderado
-python -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json --ponderado --salida salidas
+py -3 -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json
+py -3 -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json --ponderado
+py -3 -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json --ponderado --salida salidas
 ```
 
 La entrada declara 12 riesgos, 20 etapas y 35 candidatas. La DP exacta se
@@ -141,7 +190,7 @@ ambos voraces, el rechazo por límite en G3 y la salida JSON del CLI.
 Ejecutar todas las pruebas:
 
 ```powershell
-python -m pytest -q
+py -3 -m pytest -q
 ```
 
 Para generar `salidas/informe.html` con una entrada G3 específica:
