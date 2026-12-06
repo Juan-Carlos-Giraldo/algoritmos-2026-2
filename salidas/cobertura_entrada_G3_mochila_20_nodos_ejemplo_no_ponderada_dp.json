@@ -57,7 +57,188 @@
       "R12"
     ],
     "objetivo": 4,
-    "tipo_objetivo": "cantidad"
+    "tipo_objetivo": "cantidad",
+    "traza": [
+      {
+        "paso": 1,
+        "elegida": "E01:completa",
+        "costo": 6,
+        "riesgos_nuevos": [
+          "R01",
+          "R02",
+          "R03",
+          "R10"
+        ],
+        "razon_costo_por_riesgo_nuevo": null,
+        "riesgos_cubiertos_acumulados": [
+          "R01",
+          "R02",
+          "R03",
+          "R10"
+        ],
+        "riesgos_pendientes": [
+          "R04",
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "R09",
+          "R11",
+          "R12"
+        ],
+        "costo_acumulado": 6,
+        "siguientes_mejores_candidatas": [
+          {
+            "candidata": "E03:completa",
+            "riesgos_nuevos": 4,
+            "costo": 8
+          },
+          {
+            "candidata": "E06:completa",
+            "riesgos_nuevos": 4,
+            "costo": 8
+          },
+          {
+            "candidata": "E08:completa",
+            "riesgos_nuevos": 4,
+            "costo": 8
+          }
+        ]
+      },
+      {
+        "paso": 2,
+        "elegida": "E16:completa",
+        "costo": 7,
+        "riesgos_nuevos": [
+          "R04",
+          "R05",
+          "R09",
+          "R12"
+        ],
+        "razon_costo_por_riesgo_nuevo": null,
+        "riesgos_cubiertos_acumulados": [
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05",
+          "R09",
+          "R10",
+          "R12"
+        ],
+        "riesgos_pendientes": [
+          "R06",
+          "R07",
+          "R08",
+          "R11"
+        ],
+        "costo_acumulado": 13,
+        "siguientes_mejores_candidatas": [
+          {
+            "candidata": "E03:completa",
+            "riesgos_nuevos": 3,
+            "costo": 8
+          },
+          {
+            "candidata": "E06:completa",
+            "riesgos_nuevos": 3,
+            "costo": 8
+          },
+          {
+            "candidata": "E09:completa",
+            "riesgos_nuevos": 3,
+            "costo": 7
+          }
+        ]
+      },
+      {
+        "paso": 3,
+        "elegida": "E06:completa",
+        "costo": 8,
+        "riesgos_nuevos": [
+          "R07",
+          "R08",
+          "R11"
+        ],
+        "razon_costo_por_riesgo_nuevo": null,
+        "riesgos_cubiertos_acumulados": [
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05",
+          "R07",
+          "R08",
+          "R09",
+          "R10",
+          "R11",
+          "R12"
+        ],
+        "riesgos_pendientes": [
+          "R06"
+        ],
+        "costo_acumulado": 21,
+        "siguientes_mejores_candidatas": [
+          {
+            "candidata": "E03:completa",
+            "riesgos_nuevos": 2,
+            "costo": 8
+          },
+          {
+            "candidata": "E09:completa",
+            "riesgos_nuevos": 2,
+            "costo": 7
+          },
+          {
+            "candidata": "E13:completa",
+            "riesgos_nuevos": 2,
+            "costo": 6
+          }
+        ]
+      },
+      {
+        "paso": 4,
+        "elegida": "E03:completa",
+        "costo": 8,
+        "riesgos_nuevos": [
+          "R06"
+        ],
+        "razon_costo_por_riesgo_nuevo": null,
+        "riesgos_cubiertos_acumulados": [
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "R09",
+          "R10",
+          "R11",
+          "R12"
+        ],
+        "riesgos_pendientes": [],
+        "costo_acumulado": 29,
+        "siguientes_mejores_candidatas": [
+          {
+            "candidata": "E03:parcial",
+            "riesgos_nuevos": 1,
+            "costo": 5
+          },
+          {
+            "candidata": "E08:completa",
+            "riesgos_nuevos": 1,
+            "costo": 8
+          },
+          {
+            "candidata": "E13:completa",
+            "riesgos_nuevos": 1,
+            "costo": 6
+          }
+        ]
+      }
+    ]
   },
   "razon_aproximacion": 1.0,
   "d_max": 4,

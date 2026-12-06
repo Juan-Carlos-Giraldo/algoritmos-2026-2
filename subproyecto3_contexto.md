@@ -177,7 +177,7 @@ aceleraciones cambia qué camino es crítico, por lo que la DP de Mochila de la
 Parte I no resuelve directamente esa variante.
 
 - Enumeración exacta de subconjuntos: \(O(2^n(n+m))\), límite por defecto de
-  15 etapas.
+  15 etapas. En una cadena se usa la mochila \(O(nB)\) sin límite.
 - Heurística: recalcular la ruta crítica y acelerar una etapa elegible de esa
   ruta según su razón reducción/costo, en \(O(n(n+m))\).
 - Se comparan ambos métodos y se conserva un contraejemplo donde la heurística
@@ -219,7 +219,8 @@ La implementación y los resultados de esta etapa se detallan en `ETAPA-2.md`.
 - Resultado del voraz, mejora local y recocido: costo auditoría 26,
   aceleración 74, reducción 56 y duración 445.
 - La heurística DAG sobre la entrada lineal G3 logra reducción 55 con costo 72
-  y duración 446. La enumeración exacta no corre para 20 etapas por su límite.
+  y duración 446. Al ser una cadena, el exacto es la mochila de la Etapa 1 (también
+  reducción 55 con presupuesto 72), así que la heurística coincide con el óptimo.
 - El contraejemplo de tres etapas en `ETAPA-3.md` muestra una duración final 8
   para la heurística frente a 7 para el exacto.
 

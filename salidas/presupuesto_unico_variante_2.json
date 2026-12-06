@@ -1,0 +1,198 @@
+{
+  "variante": "presupuesto_unico_auditoria_y_aceleracion",
+  "presupuesto_B": 30,
+  "n": 10,
+  "r": 6,
+  "candidatas": 10,
+  "cobertura_exacta": {
+    "variantes_auditadas": [
+      "E01:completa",
+      "E02:completa"
+    ],
+    "costo_auditoria": 7
+  },
+  "cobertura_voraz": {
+    "variantes_auditadas": [
+      "E01:completa",
+      "E02:completa",
+      "E03:completa"
+    ],
+    "costo_auditoria": 10,
+    "traza": [
+      {
+        "paso": 1,
+        "elegida": "E03:completa",
+        "costo": 3,
+        "riesgos_nuevos": [
+          "R1",
+          "R2",
+          "R4",
+          "R5"
+        ],
+        "razon_costo_por_riesgo_nuevo": 0.75,
+        "riesgos_cubiertos_acumulados": [
+          "R1",
+          "R2",
+          "R4",
+          "R5"
+        ],
+        "riesgos_pendientes": [
+          "R3",
+          "R6"
+        ],
+        "costo_acumulado": 3,
+        "siguientes_mejores_candidatas": [
+          {
+            "candidata": "E01:completa",
+            "riesgos_nuevos": 3,
+            "costo": 3
+          },
+          {
+            "candidata": "E02:completa",
+            "riesgos_nuevos": 3,
+            "costo": 4
+          },
+          {
+            "candidata": "E04:completa",
+            "riesgos_nuevos": 1,
+            "costo": 4
+          }
+        ]
+      },
+      {
+        "paso": 2,
+        "elegida": "E01:completa",
+        "costo": 3,
+        "riesgos_nuevos": [
+          "R3"
+        ],
+        "razon_costo_por_riesgo_nuevo": 3.0,
+        "riesgos_cubiertos_acumulados": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5"
+        ],
+        "riesgos_pendientes": [
+          "R6"
+        ],
+        "costo_acumulado": 6,
+        "siguientes_mejores_candidatas": [
+          {
+            "candidata": "E02:completa",
+            "riesgos_nuevos": 1,
+            "costo": 4
+          },
+          {
+            "candidata": "E04:completa",
+            "riesgos_nuevos": 1,
+            "costo": 4
+          },
+          {
+            "candidata": "E10:completa",
+            "riesgos_nuevos": 2,
+            "costo": 9
+          }
+        ]
+      },
+      {
+        "paso": 3,
+        "elegida": "E02:completa",
+        "costo": 4,
+        "riesgos_nuevos": [
+          "R6"
+        ],
+        "razon_costo_por_riesgo_nuevo": 4.0,
+        "riesgos_cubiertos_acumulados": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5",
+          "R6"
+        ],
+        "riesgos_pendientes": [],
+        "costo_acumulado": 10,
+        "siguientes_mejores_candidatas": [
+          {
+            "candidata": "E05:completa",
+            "riesgos_nuevos": 1,
+            "costo": 5
+          },
+          {
+            "candidata": "E10:completa",
+            "riesgos_nuevos": 1,
+            "costo": 9
+          }
+        ]
+      }
+    ]
+  },
+  "ultima_fila_dp": [
+    0,
+    0,
+    3,
+    4,
+    5,
+    7,
+    8,
+    10,
+    11,
+    12,
+    14,
+    15,
+    16,
+    18,
+    19,
+    20,
+    22,
+    23,
+    24,
+    26,
+    27,
+    28,
+    29,
+    31,
+    32,
+    33,
+    35,
+    36,
+    37,
+    38,
+    40
+  ],
+  "con_cobertura_exacta": {
+    "costo_cobertura": 7,
+    "presupuesto_para_aceleracion": 23,
+    "indice_en_ultima_fila": 23,
+    "reduccion_tiempo": 31,
+    "duracion_total": 89,
+    "etapas_aceleradas": [
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "E05",
+      "E06"
+    ]
+  },
+  "con_cobertura_voraz": {
+    "costo_cobertura": 10,
+    "presupuesto_para_aceleracion": 20,
+    "indice_en_ultima_fila": 20,
+    "reduccion_tiempo": 27,
+    "duracion_total": 93,
+    "etapas_aceleradas": [
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "E05"
+    ]
+  },
+  "voraz_factible": true,
+  "perdida_reduccion_por_voraz": 4,
+  "razon_costo_voraz_sobre_optimo": 1.4285714285714286,
+  "nota": "La pérdida es fila[B - C*] - fila[B - Cv], leída en la última fila de la tabla DP de la mochila. Esta descomposición fija primero la cobertura de costo mínimo; el óptimo conjunto de la Etapa 3 puede diferir si conviene una cobertura más cara."
+}

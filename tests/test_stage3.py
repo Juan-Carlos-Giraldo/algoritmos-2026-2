@@ -160,8 +160,11 @@ def test_ruta_critica_y_heuristica_dag():
 
 
 def test_dag_comparacion_aplica_limite_de_enumeracion():
+    # Una cadena se resuelve con la mochila (sin límite); el límite aplica a DAG generales.
+    entrada = _entrada_dag()
+    entrada.precedencias.append(("A", "C"))
     with pytest.raises(LimiteDagExactoError, match="hasta 2 etapas"):
-        resolver_dag_exacta(_entrada_dag(), max_etapas=2)
+        resolver_dag_exacta(entrada, max_etapas=2)
     resultado = comparar_dag(_entrada_dag())
     assert len(resultado["tabla_comparativa"]) == 2
 

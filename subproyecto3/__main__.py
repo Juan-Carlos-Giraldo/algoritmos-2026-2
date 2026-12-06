@@ -27,6 +27,10 @@ from .dag import (
     resolver_dag_heuristica,
 )
 from .demo import generar_ejemplos, generar_informe
+from .presupuesto_unico import (
+    PresupuestoUnicoInvalidoError,
+    resolver_presupuesto_unico,
+)
 
 
 def _parse_args():
@@ -86,6 +90,19 @@ def _parse_args():
     conjunto.add_argument("--semilla", type=int, default=42)
     conjunto.add_argument("--iteraciones", type=int, default=300)
     conjunto.add_argument("--salida", help="Carpeta donde guardar la respuesta JSON")
+
+    unico = subparsers.add_parser(
+        "presupuesto-unico",
+        help="Un solo presupuesto B: cobertura de costo mínimo y mochila con el resto",
+    )
+    unico.add_argument("entrada", help="Ruta al archivo JSON G3")
+    unico.add_argument(
+        "--presupuesto",
+        type=int,
+        default=None,
+        help="Presupuesto B (por defecto: presupuesto conjunto de la entrada)",
+    )
+    unico.add_argument("--salida", help="Carpeta donde guardar la respuesta JSON")
 
     dag = subparsers.add_parser(
         "dag",
@@ -150,9 +167,17 @@ def _main():
         return
 
     if args.comando == "cadena":
-        solucion = CadenaDP(entrada)
-        tabla = solucion.tabla_dp()
-        seleccionadas, reduccion, fila_final = solucion.reconstruir(tabla)
+        try:
+            solucion = CadenaDP(entrada)
+            tabla = solucion.tabla_dp()
+            seleccionadas, reduccion, fila_final = solucion.reconstruir(tabla)
+        except EntradaInvalidaError as exc:
+            print(f"ERROR: {exc.campo}: {exc.motivo}", file=sys.stderr)
+            print(
+                "Pista: para un flujo ramificado usa el comando 'dag'.",
+                file=sys.stderr,
+            )
+            raise SystemExit(1)
         resultado = {
             "formato_entrada": entrada.formato,
             "presupuesto_aceleracion": entrada.presupuesto,
@@ -240,6 +265,30 @@ def _main():
             carpeta_salida.mkdir(parents=True, exist_ok=True)
             archivo_salida = carpeta_salida / (
                 f"conjunto_{Path(args.entrada).stem}_{args.metodo}.json"
+            )
+            archivo_salida.write_text(
+                json.dumps(resultado, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            resultado["archivo_guardado"] = str(archivo_salida)
+        print(json.dumps(resultado, ensure_ascii=False, indent=2))
+        return
+
+    if args.comando == "presupuesto-unico":
+        try:
+            resultado = resolver_presupuesto_unico(entrada, args.presupuesto)
+        except (
+            PresupuestoUnicoInvalidoError,
+            CoberturaInvalidaError,
+            EntradaInvalidaError,
+        ) as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            raise SystemExit(1)
+        if args.salida:
+            carpeta_salida = Path(args.salida)
+            carpeta_salida.mkdir(parents=True, exist_ok=True)
+            archivo_salida = carpeta_salida / (
+                f"presupuesto_unico_{Path(args.entrada).stem}.json"
             )
             archivo_salida.write_text(
                 json.dumps(resultado, ensure_ascii=False, indent=2) + "\n",

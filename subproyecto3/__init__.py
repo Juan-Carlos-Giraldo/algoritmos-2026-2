@@ -31,11 +31,16 @@ from .conjunto import (
     resolver_conjunto_heuristica,
     resolver_conjunto_recocido,
 )
+from .presupuesto_unico import (
+    PresupuestoUnicoInvalidoError,
+    resolver_presupuesto_unico,
+)
 from .dag import (
     DagInvalidoError,
     LimiteDagExactoError,
     comparar_dag,
     duracion_ruta_critica,
+    es_cadena,
     resolver_dag_exacta,
     resolver_dag_heuristica,
 )
@@ -66,10 +71,13 @@ __all__ = [
     "resolver_conjunto_exacta",
     "resolver_conjunto_heuristica",
     "resolver_conjunto_recocido",
+    "PresupuestoUnicoInvalidoError",
+    "resolver_presupuesto_unico",
     "DagInvalidoError",
     "LimiteDagExactoError",
     "comparar_dag",
     "duracion_ruta_critica",
+    "es_cadena",
     "resolver_dag_exacta",
     "resolver_dag_heuristica",
 ]

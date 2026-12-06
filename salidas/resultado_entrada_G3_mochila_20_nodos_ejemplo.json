@@ -2,8 +2,7 @@
   "entrada": "entrada_G3_mochila_20_nodos_ejemplo.json",
   "archivo_salida": "resultado_entrada_G3_mochila_20_nodos_ejemplo.json",
   "formato_entrada": "G3",
-  "metodo": "programacion_dinamica_0_1",
-  "exacta": true,
+  "variante_monitor": null,
   "presupuesto_aceleracion": 72,
   "presupuesto_conjunto": 100,
   "numero_etapas": 20,
@@ -86,6 +85,15 @@
       "destino": "E20"
     }
   ],
+  "secciones": [
+    "aceleracion_cadena",
+    "cobertura",
+    "presupuesto_unico",
+    "dag"
+  ],
+  "omitidas": {},
+  "metodo": "programacion_dinamica_0_1",
+  "exacta": true,
   "costo_aceleracion": 72,
   "etapas_aceleradas": [
     "E02",
@@ -1958,7 +1966,188 @@
           "R12"
         ],
         "objetivo": 4,
-        "tipo_objetivo": "cantidad"
+        "tipo_objetivo": "cantidad",
+        "traza": [
+          {
+            "paso": 1,
+            "elegida": "E01:completa",
+            "costo": 6,
+            "riesgos_nuevos": [
+              "R01",
+              "R02",
+              "R03",
+              "R10"
+            ],
+            "razon_costo_por_riesgo_nuevo": null,
+            "riesgos_cubiertos_acumulados": [
+              "R01",
+              "R02",
+              "R03",
+              "R10"
+            ],
+            "riesgos_pendientes": [
+              "R04",
+              "R05",
+              "R06",
+              "R07",
+              "R08",
+              "R09",
+              "R11",
+              "R12"
+            ],
+            "costo_acumulado": 6,
+            "siguientes_mejores_candidatas": [
+              {
+                "candidata": "E03:completa",
+                "riesgos_nuevos": 4,
+                "costo": 8
+              },
+              {
+                "candidata": "E06:completa",
+                "riesgos_nuevos": 4,
+                "costo": 8
+              },
+              {
+                "candidata": "E08:completa",
+                "riesgos_nuevos": 4,
+                "costo": 8
+              }
+            ]
+          },
+          {
+            "paso": 2,
+            "elegida": "E16:completa",
+            "costo": 7,
+            "riesgos_nuevos": [
+              "R04",
+              "R05",
+              "R09",
+              "R12"
+            ],
+            "razon_costo_por_riesgo_nuevo": null,
+            "riesgos_cubiertos_acumulados": [
+              "R01",
+              "R02",
+              "R03",
+              "R04",
+              "R05",
+              "R09",
+              "R10",
+              "R12"
+            ],
+            "riesgos_pendientes": [
+              "R06",
+              "R07",
+              "R08",
+              "R11"
+            ],
+            "costo_acumulado": 13,
+            "siguientes_mejores_candidatas": [
+              {
+                "candidata": "E03:completa",
+                "riesgos_nuevos": 3,
+                "costo": 8
+              },
+              {
+                "candidata": "E06:completa",
+                "riesgos_nuevos": 3,
+                "costo": 8
+              },
+              {
+                "candidata": "E09:completa",
+                "riesgos_nuevos": 3,
+                "costo": 7
+              }
+            ]
+          },
+          {
+            "paso": 3,
+            "elegida": "E06:completa",
+            "costo": 8,
+            "riesgos_nuevos": [
+              "R07",
+              "R08",
+              "R11"
+            ],
+            "razon_costo_por_riesgo_nuevo": null,
+            "riesgos_cubiertos_acumulados": [
+              "R01",
+              "R02",
+              "R03",
+              "R04",
+              "R05",
+              "R07",
+              "R08",
+              "R09",
+              "R10",
+              "R11",
+              "R12"
+            ],
+            "riesgos_pendientes": [
+              "R06"
+            ],
+            "costo_acumulado": 21,
+            "siguientes_mejores_candidatas": [
+              {
+                "candidata": "E03:completa",
+                "riesgos_nuevos": 2,
+                "costo": 8
+              },
+              {
+                "candidata": "E09:completa",
+                "riesgos_nuevos": 2,
+                "costo": 7
+              },
+              {
+                "candidata": "E13:completa",
+                "riesgos_nuevos": 2,
+                "costo": 6
+              }
+            ]
+          },
+          {
+            "paso": 4,
+            "elegida": "E03:completa",
+            "costo": 8,
+            "riesgos_nuevos": [
+              "R06"
+            ],
+            "razon_costo_por_riesgo_nuevo": null,
+            "riesgos_cubiertos_acumulados": [
+              "R01",
+              "R02",
+              "R03",
+              "R04",
+              "R05",
+              "R06",
+              "R07",
+              "R08",
+              "R09",
+              "R10",
+              "R11",
+              "R12"
+            ],
+            "riesgos_pendientes": [],
+            "costo_acumulado": 29,
+            "siguientes_mejores_candidatas": [
+              {
+                "candidata": "E03:parcial",
+                "riesgos_nuevos": 1,
+                "costo": 5
+              },
+              {
+                "candidata": "E08:completa",
+                "riesgos_nuevos": 1,
+                "costo": 8
+              },
+              {
+                "candidata": "E13:completa",
+                "riesgos_nuevos": 1,
+                "costo": 6
+              }
+            ]
+          }
+        ]
       },
       "razon_aproximacion": 1.0,
       "d_max": 4,
@@ -2026,7 +2215,188 @@
           "R12"
         ],
         "objetivo": 26,
-        "tipo_objetivo": "costo"
+        "tipo_objetivo": "costo",
+        "traza": [
+          {
+            "paso": 1,
+            "elegida": "E01:completa",
+            "costo": 6,
+            "riesgos_nuevos": [
+              "R01",
+              "R02",
+              "R03",
+              "R10"
+            ],
+            "razon_costo_por_riesgo_nuevo": 1.5,
+            "riesgos_cubiertos_acumulados": [
+              "R01",
+              "R02",
+              "R03",
+              "R10"
+            ],
+            "riesgos_pendientes": [
+              "R04",
+              "R05",
+              "R06",
+              "R07",
+              "R08",
+              "R09",
+              "R11",
+              "R12"
+            ],
+            "costo_acumulado": 6,
+            "siguientes_mejores_candidatas": [
+              {
+                "candidata": "E01:parcial",
+                "riesgos_nuevos": 2,
+                "costo": 3
+              },
+              {
+                "candidata": "E18:completa",
+                "riesgos_nuevos": 4,
+                "costo": 6
+              },
+              {
+                "candidata": "E18:parcial",
+                "riesgos_nuevos": 2,
+                "costo": 3
+              }
+            ]
+          },
+          {
+            "paso": 2,
+            "elegida": "E16:completa",
+            "costo": 7,
+            "riesgos_nuevos": [
+              "R04",
+              "R05",
+              "R09",
+              "R12"
+            ],
+            "razon_costo_por_riesgo_nuevo": 1.75,
+            "riesgos_cubiertos_acumulados": [
+              "R01",
+              "R02",
+              "R03",
+              "R04",
+              "R05",
+              "R09",
+              "R10",
+              "R12"
+            ],
+            "riesgos_pendientes": [
+              "R06",
+              "R07",
+              "R08",
+              "R11"
+            ],
+            "costo_acumulado": 13,
+            "siguientes_mejores_candidatas": [
+              {
+                "candidata": "E13:completa",
+                "riesgos_nuevos": 3,
+                "costo": 6
+              },
+              {
+                "candidata": "E18:completa",
+                "riesgos_nuevos": 3,
+                "costo": 6
+              },
+              {
+                "candidata": "E09:completa",
+                "riesgos_nuevos": 3,
+                "costo": 7
+              }
+            ]
+          },
+          {
+            "paso": 3,
+            "elegida": "E06:completa",
+            "costo": 8,
+            "riesgos_nuevos": [
+              "R07",
+              "R08",
+              "R11"
+            ],
+            "razon_costo_por_riesgo_nuevo": 2.6666666666666665,
+            "riesgos_cubiertos_acumulados": [
+              "R01",
+              "R02",
+              "R03",
+              "R04",
+              "R05",
+              "R07",
+              "R08",
+              "R09",
+              "R10",
+              "R11",
+              "R12"
+            ],
+            "riesgos_pendientes": [
+              "R06"
+            ],
+            "costo_acumulado": 21,
+            "siguientes_mejores_candidatas": [
+              {
+                "candidata": "E13:completa",
+                "riesgos_nuevos": 2,
+                "costo": 6
+              },
+              {
+                "candidata": "E18:completa",
+                "riesgos_nuevos": 2,
+                "costo": 6
+              },
+              {
+                "candidata": "E18:parcial",
+                "riesgos_nuevos": 1,
+                "costo": 3
+              }
+            ]
+          },
+          {
+            "paso": 4,
+            "elegida": "E03:parcial",
+            "costo": 5,
+            "riesgos_nuevos": [
+              "R06"
+            ],
+            "razon_costo_por_riesgo_nuevo": 5.0,
+            "riesgos_cubiertos_acumulados": [
+              "R01",
+              "R02",
+              "R03",
+              "R04",
+              "R05",
+              "R06",
+              "R07",
+              "R08",
+              "R09",
+              "R10",
+              "R11",
+              "R12"
+            ],
+            "riesgos_pendientes": [],
+            "costo_acumulado": 26,
+            "siguientes_mejores_candidatas": [
+              {
+                "candidata": "E17:parcial",
+                "riesgos_nuevos": 1,
+                "costo": 5
+              },
+              {
+                "candidata": "E13:completa",
+                "riesgos_nuevos": 1,
+                "costo": 6
+              },
+              {
+                "candidata": "E03:completa",
+                "riesgos_nuevos": 1,
+                "costo": 8
+              }
+            ]
+          }
+        ]
       },
       "razon_aproximacion": 1.0833333333333333,
       "d_max": 4,
@@ -2113,5 +2483,1260 @@
         "R12"
       ]
     }
-  ]
+  ],
+  "presupuesto_unico": {
+    "variante": "presupuesto_unico_auditoria_y_aceleracion",
+    "presupuesto_B": 100,
+    "n": 20,
+    "r": 12,
+    "candidatas": 35,
+    "cobertura_exacta": {
+      "variantes_auditadas": [
+        "E01:parcial",
+        "E18:completa",
+        "E19:completa",
+        "E20:completa"
+      ],
+      "costo_auditoria": 24
+    },
+    "cobertura_voraz": {
+      "variantes_auditadas": [
+        "E01:completa",
+        "E03:parcial",
+        "E06:completa",
+        "E16:completa"
+      ],
+      "costo_auditoria": 26,
+      "traza": [
+        {
+          "paso": 1,
+          "elegida": "E01:completa",
+          "costo": 6,
+          "riesgos_nuevos": [
+            "R01",
+            "R02",
+            "R03",
+            "R10"
+          ],
+          "razon_costo_por_riesgo_nuevo": 1.5,
+          "riesgos_cubiertos_acumulados": [
+            "R01",
+            "R02",
+            "R03",
+            "R10"
+          ],
+          "riesgos_pendientes": [
+            "R04",
+            "R05",
+            "R06",
+            "R07",
+            "R08",
+            "R09",
+            "R11",
+            "R12"
+          ],
+          "costo_acumulado": 6,
+          "siguientes_mejores_candidatas": [
+            {
+              "candidata": "E01:parcial",
+              "riesgos_nuevos": 2,
+              "costo": 3
+            },
+            {
+              "candidata": "E18:completa",
+              "riesgos_nuevos": 4,
+              "costo": 6
+            },
+            {
+              "candidata": "E18:parcial",
+              "riesgos_nuevos": 2,
+              "costo": 3
+            }
+          ]
+        },
+        {
+          "paso": 2,
+          "elegida": "E16:completa",
+          "costo": 7,
+          "riesgos_nuevos": [
+            "R04",
+            "R05",
+            "R09",
+            "R12"
+          ],
+          "razon_costo_por_riesgo_nuevo": 1.75,
+          "riesgos_cubiertos_acumulados": [
+            "R01",
+            "R02",
+            "R03",
+            "R04",
+            "R05",
+            "R09",
+            "R10",
+            "R12"
+          ],
+          "riesgos_pendientes": [
+            "R06",
+            "R07",
+            "R08",
+            "R11"
+          ],
+          "costo_acumulado": 13,
+          "siguientes_mejores_candidatas": [
+            {
+              "candidata": "E13:completa",
+              "riesgos_nuevos": 3,
+              "costo": 6
+            },
+            {
+              "candidata": "E18:completa",
+              "riesgos_nuevos": 3,
+              "costo": 6
+            },
+            {
+              "candidata": "E09:completa",
+              "riesgos_nuevos": 3,
+              "costo": 7
+            }
+          ]
+        },
+        {
+          "paso": 3,
+          "elegida": "E06:completa",
+          "costo": 8,
+          "riesgos_nuevos": [
+            "R07",
+            "R08",
+            "R11"
+          ],
+          "razon_costo_por_riesgo_nuevo": 2.6666666666666665,
+          "riesgos_cubiertos_acumulados": [
+            "R01",
+            "R02",
+            "R03",
+            "R04",
+            "R05",
+            "R07",
+            "R08",
+            "R09",
+            "R10",
+            "R11",
+            "R12"
+          ],
+          "riesgos_pendientes": [
+            "R06"
+          ],
+          "costo_acumulado": 21,
+          "siguientes_mejores_candidatas": [
+            {
+              "candidata": "E13:completa",
+              "riesgos_nuevos": 2,
+              "costo": 6
+            },
+            {
+              "candidata": "E18:completa",
+              "riesgos_nuevos": 2,
+              "costo": 6
+            },
+            {
+              "candidata": "E18:parcial",
+              "riesgos_nuevos": 1,
+              "costo": 3
+            }
+          ]
+        },
+        {
+          "paso": 4,
+          "elegida": "E03:parcial",
+          "costo": 5,
+          "riesgos_nuevos": [
+            "R06"
+          ],
+          "razon_costo_por_riesgo_nuevo": 5.0,
+          "riesgos_cubiertos_acumulados": [
+            "R01",
+            "R02",
+            "R03",
+            "R04",
+            "R05",
+            "R06",
+            "R07",
+            "R08",
+            "R09",
+            "R10",
+            "R11",
+            "R12"
+          ],
+          "riesgos_pendientes": [],
+          "costo_acumulado": 26,
+          "siguientes_mejores_candidatas": [
+            {
+              "candidata": "E17:parcial",
+              "riesgos_nuevos": 1,
+              "costo": 5
+            },
+            {
+              "candidata": "E13:completa",
+              "riesgos_nuevos": 1,
+              "costo": 6
+            },
+            {
+              "candidata": "E03:completa",
+              "riesgos_nuevos": 1,
+              "costo": 8
+            }
+          ]
+        }
+      ]
+    },
+    "ultima_fila_dp": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      4,
+      5,
+      6,
+      7,
+      7,
+      8,
+      9,
+      10,
+      11,
+      11,
+      12,
+      13,
+      14,
+      14,
+      15,
+      16,
+      17,
+      17,
+      18,
+      19,
+      20,
+      21,
+      21,
+      22,
+      23,
+      24,
+      24,
+      25,
+      26,
+      27,
+      27,
+      28,
+      29,
+      30,
+      30,
+      31,
+      32,
+      33,
+      34,
+      34,
+      35,
+      36,
+      36,
+      37,
+      38,
+      39,
+      40,
+      40,
+      41,
+      42,
+      43,
+      43,
+      44,
+      45,
+      46,
+      46,
+      47,
+      48,
+      49,
+      49,
+      50,
+      51,
+      52,
+      52,
+      53,
+      54,
+      55,
+      55,
+      56,
+      57,
+      58,
+      58,
+      59,
+      60,
+      61,
+      61,
+      62,
+      63,
+      64,
+      64,
+      65,
+      66,
+      67,
+      67,
+      68,
+      69,
+      70,
+      70,
+      71,
+      72,
+      73,
+      73,
+      74,
+      75,
+      76
+    ],
+    "con_cobertura_exacta": {
+      "costo_cobertura": 24,
+      "presupuesto_para_aceleracion": 76,
+      "indice_en_ultima_fila": 76,
+      "reduccion_tiempo": 58,
+      "duracion_total": 443,
+      "etapas_aceleradas": [
+        "E03",
+        "E04",
+        "E06",
+        "E08",
+        "E12",
+        "E16"
+      ]
+    },
+    "con_cobertura_voraz": {
+      "costo_cobertura": 26,
+      "presupuesto_para_aceleracion": 74,
+      "indice_en_ultima_fila": 74,
+      "reduccion_tiempo": 56,
+      "duracion_total": 445,
+      "etapas_aceleradas": [
+        "E02",
+        "E03",
+        "E06",
+        "E08",
+        "E10",
+        "E11"
+      ]
+    },
+    "voraz_factible": true,
+    "perdida_reduccion_por_voraz": 2,
+    "razon_costo_voraz_sobre_optimo": 1.0833333333333333,
+    "nota": "La pérdida es fila[B - C*] - fila[B - Cv], leída en la última fila de la tabla DP de la mochila. Esta descomposición fija primero la cobertura de costo mínimo; el óptimo conjunto de la Etapa 3 puede diferir si conviene una cobertura más cara."
+  },
+  "dag": {
+    "base": {
+      "duracion_ruta_critica": 501,
+      "ruta_critica": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06",
+        "E07",
+        "E08",
+        "E09",
+        "E10",
+        "E11",
+        "E12",
+        "E13",
+        "E14",
+        "E15",
+        "E16",
+        "E17",
+        "E18",
+        "E19",
+        "E20"
+      ]
+    },
+    "heuristico": {
+      "formato_entrada": "G3",
+      "metodo": "heuristico_ruta_critica",
+      "exacta": false,
+      "n": 20,
+      "m": 19,
+      "presupuesto_aceleracion": 72,
+      "costo_aceleracion": 72,
+      "presupuesto_restante": 0,
+      "etapas_aceleradas": [
+        "E02",
+        "E03",
+        "E04",
+        "E06",
+        "E08",
+        "E12"
+      ],
+      "duracion_base": 501,
+      "reduccion_ruta_critica": 55,
+      "duracion_ruta_critica": 446,
+      "ruta_critica": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06",
+        "E07",
+        "E08",
+        "E09",
+        "E10",
+        "E11",
+        "E12",
+        "E13",
+        "E14",
+        "E15",
+        "E16",
+        "E17",
+        "E18",
+        "E19",
+        "E20"
+      ],
+      "factible": true,
+      "traza": [
+        {
+          "paso": 1,
+          "ruta_critica": [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E05",
+            "E06",
+            "E07",
+            "E08",
+            "E09",
+            "E10",
+            "E11",
+            "E12",
+            "E13",
+            "E14",
+            "E15",
+            "E16",
+            "E17",
+            "E18",
+            "E19",
+            "E20"
+          ],
+          "duracion_antes": 501,
+          "elegibles": [
+            {
+              "etapa": "E03",
+              "reduccion": 4,
+              "costo": 5,
+              "razon": 0.8
+            },
+            {
+              "etapa": "E12",
+              "reduccion": 7,
+              "costo": 9,
+              "razon": 0.7777777777777778
+            },
+            {
+              "etapa": "E06",
+              "reduccion": 10,
+              "costo": 13,
+              "razon": 0.7692307692307693
+            },
+            {
+              "etapa": "E08",
+              "reduccion": 13,
+              "costo": 17,
+              "razon": 0.7647058823529411
+            },
+            {
+              "etapa": "E04",
+              "reduccion": 12,
+              "costo": 16,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E16",
+              "reduccion": 12,
+              "costo": 16,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E02",
+              "reduccion": 9,
+              "costo": 12,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E10",
+              "reduccion": 9,
+              "costo": 12,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E18",
+              "reduccion": 9,
+              "costo": 12,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E17",
+              "reduccion": 6,
+              "costo": 8,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E11",
+              "reduccion": 11,
+              "costo": 15,
+              "razon": 0.7333333333333333
+            },
+            {
+              "etapa": "E19",
+              "reduccion": 11,
+              "costo": 15,
+              "razon": 0.7333333333333333
+            },
+            {
+              "etapa": "E15",
+              "reduccion": 8,
+              "costo": 11,
+              "razon": 0.7272727272727273
+            },
+            {
+              "etapa": "E13",
+              "reduccion": 10,
+              "costo": 14,
+              "razon": 0.7142857142857143
+            },
+            {
+              "etapa": "E01",
+              "reduccion": 5,
+              "costo": 7,
+              "razon": 0.7142857142857143
+            },
+            {
+              "etapa": "E09",
+              "reduccion": 5,
+              "costo": 7,
+              "razon": 0.7142857142857143
+            },
+            {
+              "etapa": "E07",
+              "reduccion": 7,
+              "costo": 10,
+              "razon": 0.7
+            },
+            {
+              "etapa": "E20",
+              "reduccion": 7,
+              "costo": 10,
+              "razon": 0.7
+            },
+            {
+              "etapa": "E05",
+              "reduccion": 6,
+              "costo": 9,
+              "razon": 0.6666666666666666
+            },
+            {
+              "etapa": "E14",
+              "reduccion": 4,
+              "costo": 6,
+              "razon": 0.6666666666666666
+            }
+          ],
+          "elegida": "E03",
+          "costo_acumulado": 5,
+          "duracion_despues": 497
+        },
+        {
+          "paso": 2,
+          "ruta_critica": [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E05",
+            "E06",
+            "E07",
+            "E08",
+            "E09",
+            "E10",
+            "E11",
+            "E12",
+            "E13",
+            "E14",
+            "E15",
+            "E16",
+            "E17",
+            "E18",
+            "E19",
+            "E20"
+          ],
+          "duracion_antes": 497,
+          "elegibles": [
+            {
+              "etapa": "E12",
+              "reduccion": 7,
+              "costo": 9,
+              "razon": 0.7777777777777778
+            },
+            {
+              "etapa": "E06",
+              "reduccion": 10,
+              "costo": 13,
+              "razon": 0.7692307692307693
+            },
+            {
+              "etapa": "E08",
+              "reduccion": 13,
+              "costo": 17,
+              "razon": 0.7647058823529411
+            },
+            {
+              "etapa": "E04",
+              "reduccion": 12,
+              "costo": 16,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E16",
+              "reduccion": 12,
+              "costo": 16,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E02",
+              "reduccion": 9,
+              "costo": 12,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E10",
+              "reduccion": 9,
+              "costo": 12,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E18",
+              "reduccion": 9,
+              "costo": 12,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E17",
+              "reduccion": 6,
+              "costo": 8,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E11",
+              "reduccion": 11,
+              "costo": 15,
+              "razon": 0.7333333333333333
+            },
+            {
+              "etapa": "E19",
+              "reduccion": 11,
+              "costo": 15,
+              "razon": 0.7333333333333333
+            },
+            {
+              "etapa": "E15",
+              "reduccion": 8,
+              "costo": 11,
+              "razon": 0.7272727272727273
+            },
+            {
+              "etapa": "E13",
+              "reduccion": 10,
+              "costo": 14,
+              "razon": 0.7142857142857143
+            },
+            {
+              "etapa": "E01",
+              "reduccion": 5,
+              "costo": 7,
+              "razon": 0.7142857142857143
+            },
+            {
+              "etapa": "E09",
+              "reduccion": 5,
+              "costo": 7,
+              "razon": 0.7142857142857143
+            },
+            {
+              "etapa": "E07",
+              "reduccion": 7,
+              "costo": 10,
+              "razon": 0.7
+            },
+            {
+              "etapa": "E20",
+              "reduccion": 7,
+              "costo": 10,
+              "razon": 0.7
+            },
+            {
+              "etapa": "E05",
+              "reduccion": 6,
+              "costo": 9,
+              "razon": 0.6666666666666666
+            },
+            {
+              "etapa": "E14",
+              "reduccion": 4,
+              "costo": 6,
+              "razon": 0.6666666666666666
+            }
+          ],
+          "elegida": "E12",
+          "costo_acumulado": 14,
+          "duracion_despues": 490
+        },
+        {
+          "paso": 3,
+          "ruta_critica": [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E05",
+            "E06",
+            "E07",
+            "E08",
+            "E09",
+            "E10",
+            "E11",
+            "E12",
+            "E13",
+            "E14",
+            "E15",
+            "E16",
+            "E17",
+            "E18",
+            "E19",
+            "E20"
+          ],
+          "duracion_antes": 490,
+          "elegibles": [
+            {
+              "etapa": "E06",
+              "reduccion": 10,
+              "costo": 13,
+              "razon": 0.7692307692307693
+            },
+            {
+              "etapa": "E08",
+              "reduccion": 13,
+              "costo": 17,
+              "razon": 0.7647058823529411
+            },
+            {
+              "etapa": "E04",
+              "reduccion": 12,
+              "costo": 16,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E16",
+              "reduccion": 12,
+              "costo": 16,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E02",
+              "reduccion": 9,
+              "costo": 12,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E10",
+              "reduccion": 9,
+              "costo": 12,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E18",
+              "reduccion": 9,
+              "costo": 12,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E17",
+              "reduccion": 6,
+              "costo": 8,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E11",
+              "reduccion": 11,
+              "costo": 15,
+              "razon": 0.7333333333333333
+            },
+            {
+              "etapa": "E19",
+              "reduccion": 11,
+              "costo": 15,
+              "razon": 0.7333333333333333
+            },
+            {
+              "etapa": "E15",
+              "reduccion": 8,
+              "costo": 11,
+              "razon": 0.7272727272727273
+            },
+            {
+              "etapa": "E13",
+              "reduccion": 10,
+              "costo": 14,
+              "razon": 0.7142857142857143
+            },
+            {
+              "etapa": "E01",
+              "reduccion": 5,
+              "costo": 7,
+              "razon": 0.7142857142857143
+            },
+            {
+              "etapa": "E09",
+              "reduccion": 5,
+              "costo": 7,
+              "razon": 0.7142857142857143
+            },
+            {
+              "etapa": "E07",
+              "reduccion": 7,
+              "costo": 10,
+              "razon": 0.7
+            },
+            {
+              "etapa": "E20",
+              "reduccion": 7,
+              "costo": 10,
+              "razon": 0.7
+            },
+            {
+              "etapa": "E05",
+              "reduccion": 6,
+              "costo": 9,
+              "razon": 0.6666666666666666
+            },
+            {
+              "etapa": "E14",
+              "reduccion": 4,
+              "costo": 6,
+              "razon": 0.6666666666666666
+            }
+          ],
+          "elegida": "E06",
+          "costo_acumulado": 27,
+          "duracion_despues": 480
+        },
+        {
+          "paso": 4,
+          "ruta_critica": [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E05",
+            "E06",
+            "E07",
+            "E08",
+            "E09",
+            "E10",
+            "E11",
+            "E12",
+            "E13",
+            "E14",
+            "E15",
+            "E16",
+            "E17",
+            "E18",
+            "E19",
+            "E20"
+          ],
+          "duracion_antes": 480,
+          "elegibles": [
+            {
+              "etapa": "E08",
+              "reduccion": 13,
+              "costo": 17,
+              "razon": 0.7647058823529411
+            },
+            {
+              "etapa": "E04",
+              "reduccion": 12,
+              "costo": 16,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E16",
+              "reduccion": 12,
+              "costo": 16,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E02",
+              "reduccion": 9,
+              "costo": 12,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E10",
+              "reduccion": 9,
+              "costo": 12,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E18",
+              "reduccion": 9,
+              "costo": 12,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E17",
+              "reduccion": 6,
+              "costo": 8,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E11",
+              "reduccion": 11,
+              "costo": 15,
+              "razon": 0.7333333333333333
+            },
+            {
+              "etapa": "E19",
+              "reduccion": 11,
+              "costo": 15,
+              "razon": 0.7333333333333333
+            },
+            {
+              "etapa": "E15",
+              "reduccion": 8,
+              "costo": 11,
+              "razon": 0.7272727272727273
+            },
+            {
+              "etapa": "E13",
+              "reduccion": 10,
+              "costo": 14,
+              "razon": 0.7142857142857143
+            },
+            {
+              "etapa": "E01",
+              "reduccion": 5,
+              "costo": 7,
+              "razon": 0.7142857142857143
+            },
+            {
+              "etapa": "E09",
+              "reduccion": 5,
+              "costo": 7,
+              "razon": 0.7142857142857143
+            },
+            {
+              "etapa": "E07",
+              "reduccion": 7,
+              "costo": 10,
+              "razon": 0.7
+            },
+            {
+              "etapa": "E20",
+              "reduccion": 7,
+              "costo": 10,
+              "razon": 0.7
+            },
+            {
+              "etapa": "E05",
+              "reduccion": 6,
+              "costo": 9,
+              "razon": 0.6666666666666666
+            },
+            {
+              "etapa": "E14",
+              "reduccion": 4,
+              "costo": 6,
+              "razon": 0.6666666666666666
+            }
+          ],
+          "elegida": "E08",
+          "costo_acumulado": 44,
+          "duracion_despues": 467
+        },
+        {
+          "paso": 5,
+          "ruta_critica": [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E05",
+            "E06",
+            "E07",
+            "E08",
+            "E09",
+            "E10",
+            "E11",
+            "E12",
+            "E13",
+            "E14",
+            "E15",
+            "E16",
+            "E17",
+            "E18",
+            "E19",
+            "E20"
+          ],
+          "duracion_antes": 467,
+          "elegibles": [
+            {
+              "etapa": "E04",
+              "reduccion": 12,
+              "costo": 16,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E16",
+              "reduccion": 12,
+              "costo": 16,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E02",
+              "reduccion": 9,
+              "costo": 12,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E10",
+              "reduccion": 9,
+              "costo": 12,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E18",
+              "reduccion": 9,
+              "costo": 12,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E17",
+              "reduccion": 6,
+              "costo": 8,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E11",
+              "reduccion": 11,
+              "costo": 15,
+              "razon": 0.7333333333333333
+            },
+            {
+              "etapa": "E19",
+              "reduccion": 11,
+              "costo": 15,
+              "razon": 0.7333333333333333
+            },
+            {
+              "etapa": "E15",
+              "reduccion": 8,
+              "costo": 11,
+              "razon": 0.7272727272727273
+            },
+            {
+              "etapa": "E13",
+              "reduccion": 10,
+              "costo": 14,
+              "razon": 0.7142857142857143
+            },
+            {
+              "etapa": "E01",
+              "reduccion": 5,
+              "costo": 7,
+              "razon": 0.7142857142857143
+            },
+            {
+              "etapa": "E09",
+              "reduccion": 5,
+              "costo": 7,
+              "razon": 0.7142857142857143
+            },
+            {
+              "etapa": "E07",
+              "reduccion": 7,
+              "costo": 10,
+              "razon": 0.7
+            },
+            {
+              "etapa": "E20",
+              "reduccion": 7,
+              "costo": 10,
+              "razon": 0.7
+            },
+            {
+              "etapa": "E05",
+              "reduccion": 6,
+              "costo": 9,
+              "razon": 0.6666666666666666
+            },
+            {
+              "etapa": "E14",
+              "reduccion": 4,
+              "costo": 6,
+              "razon": 0.6666666666666666
+            }
+          ],
+          "elegida": "E04",
+          "costo_acumulado": 60,
+          "duracion_despues": 455
+        },
+        {
+          "paso": 6,
+          "ruta_critica": [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E05",
+            "E06",
+            "E07",
+            "E08",
+            "E09",
+            "E10",
+            "E11",
+            "E12",
+            "E13",
+            "E14",
+            "E15",
+            "E16",
+            "E17",
+            "E18",
+            "E19",
+            "E20"
+          ],
+          "duracion_antes": 455,
+          "elegibles": [
+            {
+              "etapa": "E02",
+              "reduccion": 9,
+              "costo": 12,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E10",
+              "reduccion": 9,
+              "costo": 12,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E18",
+              "reduccion": 9,
+              "costo": 12,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E17",
+              "reduccion": 6,
+              "costo": 8,
+              "razon": 0.75
+            },
+            {
+              "etapa": "E15",
+              "reduccion": 8,
+              "costo": 11,
+              "razon": 0.7272727272727273
+            },
+            {
+              "etapa": "E01",
+              "reduccion": 5,
+              "costo": 7,
+              "razon": 0.7142857142857143
+            },
+            {
+              "etapa": "E09",
+              "reduccion": 5,
+              "costo": 7,
+              "razon": 0.7142857142857143
+            },
+            {
+              "etapa": "E07",
+              "reduccion": 7,
+              "costo": 10,
+              "razon": 0.7
+            },
+            {
+              "etapa": "E20",
+              "reduccion": 7,
+              "costo": 10,
+              "razon": 0.7
+            },
+            {
+              "etapa": "E05",
+              "reduccion": 6,
+              "costo": 9,
+              "razon": 0.6666666666666666
+            },
+            {
+              "etapa": "E14",
+              "reduccion": 4,
+              "costo": 6,
+              "razon": 0.6666666666666666
+            }
+          ],
+          "elegida": "E02",
+          "costo_acumulado": 72,
+          "duracion_despues": 446
+        }
+      ]
+    },
+    "exacto": {
+      "formato_entrada": "G3",
+      "metodo": "exacto_cadena_mochila",
+      "exacta": true,
+      "n": 20,
+      "m": 19,
+      "presupuesto_aceleracion": 72,
+      "costo_aceleracion": 72,
+      "presupuesto_restante": 0,
+      "etapas_aceleradas": [
+        "E02",
+        "E03",
+        "E04",
+        "E06",
+        "E08",
+        "E12"
+      ],
+      "duracion_base": 501,
+      "reduccion_ruta_critica": 55,
+      "duracion_ruta_critica": 446,
+      "ruta_critica": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06",
+        "E07",
+        "E08",
+        "E09",
+        "E10",
+        "E11",
+        "E12",
+        "E13",
+        "E14",
+        "E15",
+        "E16",
+        "E17",
+        "E18",
+        "E19",
+        "E20"
+      ],
+      "factible": true,
+      "coincide_con_mochila_etapa1": true
+    },
+    "aviso_exacto": null,
+    "perdida_heuristica": 0
+  }
 }

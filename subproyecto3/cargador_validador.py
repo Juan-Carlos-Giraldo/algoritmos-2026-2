@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from typing import Any, List, Sequence, Set, Tuple
+from typing import Any, List, Optional, Sequence, Set, Tuple
 
 from .models import (
     AuditoriaVariante,
@@ -30,6 +30,14 @@ def _validar_no_negativo(valor: Any, campo: str) -> int:
     if valor_int < 0:
         raise EntradaInvalidaError(campo, "no puede ser negativo")
     return valor_int
+
+
+def _presupuesto_opcional(parametros: dict, nombre: str) -> Optional[int]:
+    """Presupuesto no negativo, o None si el campo no se declara."""
+    valor = parametros.get(nombre)
+    if valor is None:
+        return None
+    return _validar_no_negativo(valor, f"parametros.{nombre}")
 
 
 def _validar_lista_cadenas(valor: Any, campo: str, no_vacia: bool = False) -> Set[str]:
@@ -85,13 +93,26 @@ def _cargar_g3(payload: dict, require_auditoria_costo: bool) -> Entrada:
     if not isinstance(parametros, dict):
         raise EntradaInvalidaError("parametros", "debe ser un objeto")
 
-    presupuesto = _validar_no_negativo(
-        parametros.get("presupuesto_aceleracion_B"),
-        "parametros.presupuesto_aceleracion_B",
+    # Cada variante de la segunda entrega declara un solo presupuesto: B de
+    # aceleración (auditoría ponderada, DAG) o el conjunto (un solo B para
+    # auditar y acelerar). Se exige al menos uno; si falta el de aceleración se
+    # usa el conjunto, que en esa variante es el único B.
+    presupuesto_aceleracion = _presupuesto_opcional(
+        parametros, "presupuesto_aceleracion_B"
     )
-    presupuesto_conjunto = _validar_no_negativo(
-        parametros.get("presupuesto_conjunto_aceleracion_y_auditoria"),
-        "parametros.presupuesto_conjunto_aceleracion_y_auditoria",
+    presupuesto_conjunto = _presupuesto_opcional(
+        parametros, "presupuesto_conjunto_aceleracion_y_auditoria"
+    )
+    if presupuesto_aceleracion is None and presupuesto_conjunto is None:
+        raise EntradaInvalidaError(
+            "parametros",
+            "debe declarar presupuesto_aceleracion_B o "
+            "presupuesto_conjunto_aceleracion_y_auditoria",
+        )
+    presupuesto = (
+        presupuesto_aceleracion
+        if presupuesto_aceleracion is not None
+        else presupuesto_conjunto
     )
     numero_etapas = _validar_no_negativo(
         parametros.get("numero_etapas"),
@@ -185,7 +206,23 @@ def _cargar_g3(payload: dict, require_auditoria_costo: bool) -> Entrada:
                 f"riesgos no declarados: {', '.join(sorted(desconocidos))}",
             )
 
+        # Los datos del monitor traen una interacción por etapa: su costo en
+        # `costo_auditoria` y `variaciones_auditoria` solo lo repite.
+        costo_auditoria_etapa = etapa_raw.get("costo_auditoria")
+        if costo_auditoria_etapa is not None:
+            costo_auditoria_etapa = _validar_no_negativo(
+                costo_auditoria_etapa,
+                f"{campo}.costo_auditoria",
+            )
         variantes_raw = etapa_raw.get("variaciones_auditoria")
+        if not variantes_raw and costo_auditoria_etapa is not None:
+            variantes_raw = [
+                {
+                    "id": "completa",
+                    "costo": costo_auditoria_etapa,
+                    "riesgos_cubiertos": sorted(riesgos_completa),
+                }
+            ]
         if not isinstance(variantes_raw, list) or not variantes_raw:
             raise EntradaInvalidaError(
                 f"{campo}.variaciones_auditoria",
@@ -253,6 +290,14 @@ def _cargar_g3(payload: dict, require_auditoria_costo: bool) -> Entrada:
             raise EntradaInvalidaError(
                 f"{campo}.riesgos_cubiertos_auditoria_completa",
                 "debe coincidir con riesgos_cubiertos de la variación 'completa'",
+            )
+        if (
+            costo_auditoria_etapa is not None
+            and completas[0].costo != costo_auditoria_etapa
+        ):
+            raise EntradaInvalidaError(
+                f"{campo}.costo_auditoria",
+                "debe coincidir con el costo de la variación 'completa'",
             )
 
         etapas.append(
@@ -485,6 +530,14 @@ def cargar_entrada(ruta_json: str, require_auditoria_costo: bool = False) -> Ent
             payload = json.load(archivo)
     except json.JSONDecodeError as exc:
         raise EntradaInvalidaError("json", f"archivo JSON no válido: {exc.msg}") from exc
+    except OSError as exc:
+        raise EntradaInvalidaError(
+            "archivo", f"no se pudo leer {str(ruta_json)!r}: {exc.strerror or exc}"
+        ) from exc
+    except UnicodeDecodeError as exc:
+        raise EntradaInvalidaError(
+            "archivo", f"{str(ruta_json)!r} no está codificado en UTF-8"
+        ) from exc
 
     if not isinstance(payload, dict):
         raise EntradaInvalidaError("root", "la entrada debe ser un objeto JSON")

@@ -1,0 +1,250 @@
+{
+  "resultados": {
+    "exacto": {
+      "formato_entrada": "G3",
+      "metodo": "exacto_dag",
+      "exacta": true,
+      "n": 10,
+      "m": 11,
+      "presupuesto_aceleracion": 20,
+      "costo_aceleracion": 19,
+      "presupuesto_restante": 1,
+      "etapas_aceleradas": [
+        "E01",
+        "E02",
+        "E07",
+        "E10"
+      ],
+      "duracion_base": 69,
+      "reduccion_ruta_critica": 21,
+      "duracion_ruta_critica": 48,
+      "ruta_critica": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E10"
+      ],
+      "factible": true
+    },
+    "heuristico": {
+      "formato_entrada": "G3",
+      "metodo": "heuristico_ruta_critica",
+      "exacta": false,
+      "n": 10,
+      "m": 11,
+      "presupuesto_aceleracion": 20,
+      "costo_aceleracion": 17,
+      "presupuesto_restante": 3,
+      "etapas_aceleradas": [
+        "E02",
+        "E03",
+        "E06",
+        "E07"
+      ],
+      "duracion_base": 69,
+      "reduccion_ruta_critica": 12,
+      "duracion_ruta_critica": 57,
+      "ruta_critica": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E10"
+      ],
+      "factible": true,
+      "traza": [
+        {
+          "paso": 1,
+          "ruta_critica": [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E10"
+          ],
+          "duracion_antes": 69,
+          "elegibles": [
+            {
+              "etapa": "E02",
+              "reduccion": 8,
+              "costo": 5,
+              "razon": 1.6
+            },
+            {
+              "etapa": "E03",
+              "reduccion": 4,
+              "costo": 3,
+              "razon": 1.3333333333333333
+            },
+            {
+              "etapa": "E10",
+              "reduccion": 10,
+              "costo": 8,
+              "razon": 1.25
+            },
+            {
+              "etapa": "E04",
+              "reduccion": 7,
+              "costo": 6,
+              "razon": 1.1666666666666667
+            },
+            {
+              "etapa": "E01",
+              "reduccion": 3,
+              "costo": 4,
+              "razon": 0.75
+            }
+          ],
+          "elegida": "E02",
+          "costo_acumulado": 5,
+          "duracion_despues": 65
+        },
+        {
+          "paso": 2,
+          "ruta_critica": [
+            "E01",
+            "E05",
+            "E06",
+            "E07",
+            "E10"
+          ],
+          "duracion_antes": 65,
+          "elegibles": [
+            {
+              "etapa": "E07",
+              "reduccion": 4,
+              "costo": 2,
+              "razon": 2.0
+            },
+            {
+              "etapa": "E06",
+              "reduccion": 9,
+              "costo": 7,
+              "razon": 1.2857142857142858
+            },
+            {
+              "etapa": "E10",
+              "reduccion": 10,
+              "costo": 8,
+              "razon": 1.25
+            },
+            {
+              "etapa": "E05",
+              "reduccion": 5,
+              "costo": 4,
+              "razon": 1.25
+            },
+            {
+              "etapa": "E01",
+              "reduccion": 3,
+              "costo": 4,
+              "razon": 0.75
+            }
+          ],
+          "elegida": "E07",
+          "costo_acumulado": 7,
+          "duracion_despues": 61
+        },
+        {
+          "paso": 3,
+          "ruta_critica": [
+            "E01",
+            "E02",
+            "E03",
+            "E04",
+            "E10"
+          ],
+          "duracion_antes": 61,
+          "elegibles": [
+            {
+              "etapa": "E03",
+              "reduccion": 4,
+              "costo": 3,
+              "razon": 1.3333333333333333
+            },
+            {
+              "etapa": "E10",
+              "reduccion": 10,
+              "costo": 8,
+              "razon": 1.25
+            },
+            {
+              "etapa": "E04",
+              "reduccion": 7,
+              "costo": 6,
+              "razon": 1.1666666666666667
+            },
+            {
+              "etapa": "E01",
+              "reduccion": 3,
+              "costo": 4,
+              "razon": 0.75
+            }
+          ],
+          "elegida": "E03",
+          "costo_acumulado": 10,
+          "duracion_despues": 61
+        },
+        {
+          "paso": 4,
+          "ruta_critica": [
+            "E01",
+            "E05",
+            "E06",
+            "E07",
+            "E10"
+          ],
+          "duracion_antes": 61,
+          "elegibles": [
+            {
+              "etapa": "E06",
+              "reduccion": 9,
+              "costo": 7,
+              "razon": 1.2857142857142858
+            },
+            {
+              "etapa": "E10",
+              "reduccion": 10,
+              "costo": 8,
+              "razon": 1.25
+            },
+            {
+              "etapa": "E05",
+              "reduccion": 5,
+              "costo": 4,
+              "razon": 1.25
+            },
+            {
+              "etapa": "E01",
+              "reduccion": 3,
+              "costo": 4,
+              "razon": 0.75
+            }
+          ],
+          "elegida": "E06",
+          "costo_acumulado": 17,
+          "duracion_despues": 57
+        }
+      ]
+    }
+  },
+  "tabla_comparativa": [
+    {
+      "metodo": "exacto",
+      "duracion_ruta_critica": 48,
+      "reduccion_ruta_critica": 21,
+      "costo_aceleracion": 19,
+      "tiempo_segundos": 0.0025967999827116728,
+      "exacta": true
+    },
+    {
+      "metodo": "heuristico",
+      "duracion_ruta_critica": 57,
+      "reduccion_ruta_critica": 12,
+      "costo_aceleracion": 17,
+      "tiempo_segundos": 0.0005014000344090164,
+      "exacta": false
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "seed": 20261206,
+  "trials_per_r": 100,
+  "total_trials": 900,
+  "bound": "H(d), d = tamaño máximo de una candidata (Chvátal, 1979)",
+  "maximum_ratio_over_bound": 1.0,
+  "violations": [],
+  "all_trials_within_bound": true,
+  "by_risk_count": [
+    {
+      "r": 4,
+      "trials": 100,
+      "maximum_ratio": 1.5263157894736843,
+      "mean_ratio": 1.0605174080953124,
+      "maximum_ratio_over_H_d": 1.0
+    },
+    {
+      "r": 5,
+      "trials": 100,
+      "maximum_ratio": 1.375,
+      "mean_ratio": 1.0583011530560698,
+      "maximum_ratio_over_H_d": 0.7857142857142857
+    },
+    {
+      "r": 6,
+      "trials": 100,
+      "maximum_ratio": 1.5909090909090908,
+      "mean_ratio": 1.0885176887229304,
+      "maximum_ratio_over_H_d": 0.7636363636363637
+    },
+    {
+      "r": 7,
+      "trials": 100,
+      "maximum_ratio": 1.5555555555555556,
+      "mean_ratio": 1.115701047010895,
+      "maximum_ratio_over_H_d": 0.7466666666666666
+    },
+    {
+      "r": 8,
+      "trials": 100,
+      "maximum_ratio": 1.4444444444444444,
+      "mean_ratio": 1.0939959906630796,
+      "maximum_ratio_over_H_d": 0.648
+    },
+    {
+      "r": 9,
+      "trials": 100,
+      "maximum_ratio": 1.6666666666666667,
+      "mean_ratio": 1.1052617454086935,
+      "maximum_ratio_over_H_d": 0.7299270072992702
+    },
+    {
+      "r": 10,
+      "trials": 100,
+      "maximum_ratio": 1.5384615384615385,
+      "mean_ratio": 1.1205164754412893,
+      "maximum_ratio_over_H_d": 0.6737787759685571
+    },
+    {
+      "r": 11,
+      "trials": 100,
+      "maximum_ratio": 1.4666666666666666,
+      "mean_ratio": 1.097087812798132,
+      "maximum_ratio_over_H_d": 0.5773059057730591
+    },
+    {
+      "r": 12,
+      "trials": 100,
+      "maximum_ratio": 1.5263157894736843,
+      "mean_ratio": 1.0880920473975555,
+      "maximum_ratio_over_H_d": 0.5886617369870959
+    }
+  ]
+}

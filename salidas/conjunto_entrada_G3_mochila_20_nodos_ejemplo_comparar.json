@@ -219,7 +219,7 @@
       "costo_auditoria": 24,
       "costo_total": 100,
       "perdida_reduccion_vs_exacto": 0,
-      "tiempo_segundos": 1.4725503000081517,
+      "tiempo_segundos": 1.4361030000145547,
       "exacta": true
     },
     {
@@ -230,7 +230,7 @@
       "costo_auditoria": 26,
       "costo_total": 100,
       "perdida_reduccion_vs_exacto": 2,
-      "tiempo_segundos": 0.0008350000134669244,
+      "tiempo_segundos": 0.0006458000279963017,
       "exacta": false
     },
     {
@@ -241,7 +241,7 @@
       "costo_auditoria": 26,
       "costo_total": 100,
       "perdida_reduccion_vs_exacto": 2,
-      "tiempo_segundos": 0.007827700028428808,
+      "tiempo_segundos": 0.00495750003028661,
       "exacta": false
     },
     {
@@ -252,7 +252,7 @@
       "costo_auditoria": 26,
       "costo_total": 100,
       "perdida_reduccion_vs_exacto": 2,
-      "tiempo_segundos": 0.0190506000071764,
+      "tiempo_segundos": 0.01459959999192506,
       "exacta": false
     }
   ],

@@ -1,0 +1,244 @@
+{
+  "variante": "G3 V1: auditoría ponderada por costo",
+  "entrada": "entrada_G3_mochila_20_nodos_ejemplo.json",
+  "semilla": 20261206,
+  "tiempo": {
+    "repeticiones": 5,
+    "mediana_s": 0.010676599980797619,
+    "minimo_s": 0.009022299956995994,
+    "maximo_s": 0.017510199977550656
+  },
+  "cota": {
+    "d_max": 4,
+    "H_d": 2.0833333333333335,
+    "razon_observada": 1.0833333333333333,
+    "cumple_H_d": true,
+    "garantia_teorica_aplicable": false,
+    "referencia": "Chvátal (1979): el voraz costo/riesgos-nuevos usa a lo sumo H(d) veces el óptimo en Set Cover ponderado"
+  },
+  "exacta": {
+    "variantes_auditadas": [
+      "E01:parcial",
+      "E18:completa",
+      "E19:completa",
+      "E20:completa"
+    ],
+    "costo_auditoria": 24
+  },
+  "voraz": {
+    "variantes_auditadas": [
+      "E01:completa",
+      "E03:parcial",
+      "E06:completa",
+      "E16:completa"
+    ],
+    "costo_auditoria": 26
+  },
+  "traza_voraz": [
+    {
+      "paso": 1,
+      "elegida": "E01:completa",
+      "costo": 6,
+      "riesgos_nuevos": [
+        "R01",
+        "R02",
+        "R03",
+        "R10"
+      ],
+      "razon_costo_por_riesgo_nuevo": 1.5,
+      "riesgos_cubiertos_acumulados": [
+        "R01",
+        "R02",
+        "R03",
+        "R10"
+      ],
+      "riesgos_pendientes": [
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R11",
+        "R12"
+      ],
+      "costo_acumulado": 6,
+      "siguientes_mejores_candidatas": [
+        {
+          "candidata": "E01:parcial",
+          "riesgos_nuevos": 2,
+          "costo": 3
+        },
+        {
+          "candidata": "E18:completa",
+          "riesgos_nuevos": 4,
+          "costo": 6
+        },
+        {
+          "candidata": "E18:parcial",
+          "riesgos_nuevos": 2,
+          "costo": 3
+        }
+      ]
+    },
+    {
+      "paso": 2,
+      "elegida": "E16:completa",
+      "costo": 7,
+      "riesgos_nuevos": [
+        "R04",
+        "R05",
+        "R09",
+        "R12"
+      ],
+      "razon_costo_por_riesgo_nuevo": 1.75,
+      "riesgos_cubiertos_acumulados": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R09",
+        "R10",
+        "R12"
+      ],
+      "riesgos_pendientes": [
+        "R06",
+        "R07",
+        "R08",
+        "R11"
+      ],
+      "costo_acumulado": 13,
+      "siguientes_mejores_candidatas": [
+        {
+          "candidata": "E13:completa",
+          "riesgos_nuevos": 3,
+          "costo": 6
+        },
+        {
+          "candidata": "E18:completa",
+          "riesgos_nuevos": 3,
+          "costo": 6
+        },
+        {
+          "candidata": "E09:completa",
+          "riesgos_nuevos": 3,
+          "costo": 7
+        }
+      ]
+    },
+    {
+      "paso": 3,
+      "elegida": "E06:completa",
+      "costo": 8,
+      "riesgos_nuevos": [
+        "R07",
+        "R08",
+        "R11"
+      ],
+      "razon_costo_por_riesgo_nuevo": 2.6666666666666665,
+      "riesgos_cubiertos_acumulados": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12"
+      ],
+      "riesgos_pendientes": [
+        "R06"
+      ],
+      "costo_acumulado": 21,
+      "siguientes_mejores_candidatas": [
+        {
+          "candidata": "E13:completa",
+          "riesgos_nuevos": 2,
+          "costo": 6
+        },
+        {
+          "candidata": "E18:completa",
+          "riesgos_nuevos": 2,
+          "costo": 6
+        },
+        {
+          "candidata": "E18:parcial",
+          "riesgos_nuevos": 1,
+          "costo": 3
+        }
+      ]
+    },
+    {
+      "paso": 4,
+      "elegida": "E03:parcial",
+      "costo": 5,
+      "riesgos_nuevos": [
+        "R06"
+      ],
+      "razon_costo_por_riesgo_nuevo": 5.0,
+      "riesgos_cubiertos_acumulados": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12"
+      ],
+      "riesgos_pendientes": [],
+      "costo_acumulado": 26,
+      "siguientes_mejores_candidatas": [
+        {
+          "candidata": "E17:parcial",
+          "riesgos_nuevos": 1,
+          "costo": 5
+        },
+        {
+          "candidata": "E13:completa",
+          "riesgos_nuevos": 1,
+          "costo": 6
+        },
+        {
+          "candidata": "E03:completa",
+          "riesgos_nuevos": 1,
+          "costo": 8
+        }
+      ]
+    }
+  ],
+  "verificaciones": [
+    {
+      "control": "costo mínimo (DP exacta)",
+      "obtenido": 24,
+      "esperado": 24,
+      "cumple": true
+    },
+    {
+      "control": "costo del voraz ponderado",
+      "obtenido": 26,
+      "esperado": 26,
+      "cumple": true
+    },
+    {
+      "control": "pasos trazados = variantes elegidas",
+      "obtenido": 4,
+      "esperado": 4,
+      "cumple": true
+    },
+    {
+      "control": "traza termina sin riesgos pendientes",
+      "obtenido": [],
+      "esperado": [],
+      "cumple": true
+    }
+  ]
+}

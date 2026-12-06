@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resultados de aceleración, auditoría y flujos DAG</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, Segoe UI, sans-serif; color: #172033; background: #f3f6fb; }
+    body { margin: 0; }
+    header { padding: 2rem max(1rem, calc((100% - 1100px) / 2)); background: #14213d; color: white; }
+    header p { max-width: 720px; line-height: 1.6; color: #dce5f6; }
+    main { max-width: 1100px; margin: 1.5rem auto; padding: 0 1rem 2rem; }
+    .card { background: white; border: 1px solid #dfe5ef; border-radius: 12px; margin: 1rem 0; padding: 1.25rem; box-shadow: 0 3px 12px #1720330b; }
+    h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); }
+    h2 { margin: .25rem 0 1rem; }
+    .eyebrow { color: #4263a0; text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; font-weight: 700; }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .75rem; }
+    .metrics div { background: #f3f6fb; border-radius: 8px; padding: .8rem; }
+    dt { font-size: .85rem; color: #53627a; } dd { margin: .25rem 0 0; font-size: 1.35rem; font-weight: 700; }
+    details { margin-top: 1rem; } summary { cursor: pointer; color: #234a8a; font-weight: 650; }
+    .hint, .files { color: #53627a; font-size: .9rem; }
+    code { background: #eef2f8; padding: .15rem .35rem; border-radius: 4px; }
+    .table-scroll { overflow-x: auto; }
+    table { border-collapse: collapse; font-size: .82rem; }
+    th, td { border: 1px solid #dfe5ef; padding: .35rem .5rem; text-align: right; }
+    thead th, tbody th { background: #eef2f8; }
+    td.path-accelerate { background: #b7efce; color: #104c2b; font-weight: 800; outline: 2px solid #21834a; outline-offset: -2px; }
+    td.path-skip { background: #ffedaa; color: #594500; font-weight: 800; outline: 2px solid #c18a00; outline-offset: -2px; }
+    td.path-start { background: #cfe0ff; color: #183c78; font-weight: 800; outline: 2px solid #4875c1; outline-offset: -2px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .9rem; }
+    .legend-accelerate { color: #21834a; } .legend-skip { color: #b77c00; } .legend-start { color: #4875c1; }
+    .decisions { line-height: 1.8; }
+    .audit-section { margin-top: 1.5rem; padding-top: .5rem; border-top: 1px solid #dfe5ef; }
+    .coverage-table { width: 100%; }
+    .coverage-table td { text-align: left; vertical-align: top; }
+    .coverage-table td.path-audit { background: #d7f4e3; color: #104c2b; font-weight: 650; }
+
+    .coverage-table thead th { text-align: left; }
+    .note { background: #fff7e0; border-left: 4px solid #c18a00; border-radius: 6px; padding: .6rem .85rem; margin: 1rem 0; font-size: .9rem; color: #4a3a00; }
+    .note ul { margin: .35rem 0 0; padding-left: 1.2rem; }
+    .metrics.compact { margin: .75rem 0; }
+    .rule { color: #35435c; font-size: .92rem; line-height: 1.55; }
+    td.hl-exact { background: #b7efce; color: #104c2b; font-weight: 800; outline: 2px solid #21834a; outline-offset: -2px; }
+    td.hl-greedy { background: #ffedaa; color: #594500; font-weight: 800; outline: 2px solid #c18a00; outline-offset: -2px; }
+    td.hl-both { background: #cfe0ff; color: #183c78; font-weight: 800; outline: 2px solid #4875c1; outline-offset: -2px; }
+    .good { color: #104c2b; font-weight: 700; } .bad { color: #8a1c1c; font-weight: 700; }
+
+    footer { max-width: 1100px; margin: 0 auto; padding: 0 1rem 2rem; color: #53627a; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Resultados: aceleración, auditoría y flujos DAG</h1>
+    <p>El informe presenta, según lo que cada archivo declara: la programación dinámica de aceleración, la cobertura de riesgos no ponderada y ponderada con la traza del voraz, el reparto de un solo presupuesto entre auditoría y aceleración, y la ruta crítica de un flujo paralelo con su heurística y su óptimo. Las secciones que no aplican a un archivo se omiten y se indica el motivo.</p>
+  </header>
+  <main>
+            <section class="card">
+              <p class="eyebrow">10 etapas · 6 categorías de riesgo · variante «presupuesto_conjunto»</p>
+              <h2>variante_2</h2>
+              <dl class="metrics">
+                <div><dt>Presupuesto aceleración</dt><dd>No declarado</dd></div>
+                <div><dt>Presupuesto conjunto</dt><dd>30</dd></div>
+              </dl>
+              <div class="note"><strong>Secciones que no aplican a este archivo</strong><ul><li><strong>Aceleración de la cadena (Etapa 1):</strong> no forma parte de la variante «presupuesto_conjunto».</li><li><strong>Flujo paralelo sin cruce (V3):</strong> no forma parte de la variante «presupuesto_conjunto».</li></ul></div>
+
+    <section class="audit-section">
+      <h3>Cobertura de riesgos: ponderación y programación dinámica</h3>
+      <p>La DP exacta por máscaras minimiza la cantidad de variantes o el costo
+      ponderado, permitiendo como máximo una variante por etapa. Se compara
+      cada resultado con el voraz.</p>
+      <div class="table-scroll">
+        <table class="coverage-table">
+          <thead><tr><th>Objetivo</th><th>Método</th><th>Resultado</th>
+          <th>Variantes elegidas</th><th>Riesgos cubiertos</th></tr></thead>
+          <tbody><tr><td>No ponderada</td><td>DP exacta por máscaras</td><td>2 variantes</td><td>E01:completa, E02:completa</td><td>R1, R2, R3, R4, R5, R6</td></tr><tr><td>No ponderada</td><td>Voraz</td><td>2 variantes</td><td>E03:completa, E10:completa</td><td>R1, R2, R3, R4, R5, R6</td></tr><tr><td>Ponderada</td><td>DP exacta por máscaras</td><td>7 costo</td><td>E01:completa, E02:completa</td><td>R1, R2, R3, R4, R5, R6</td></tr><tr><td>Ponderada</td><td>Voraz</td><td>10 costo</td><td>E01:completa, E02:completa, E03:completa</td><td>R1, R2, R3, R4, R5, R6</td></tr></tbody>
+        </table>
+      </div>
+      <p class="hint">Razón voraz/óptimo ponderada:
+      1.4286;
+      H(d) = 2.0833.
+      Modelo estándar de Set Cover: la cota H(d) aplica.</p>
+      <details>
+        <summary>Ver camino de la solución ponderada por DP</summary>
+        <p class="hint">Las filas resaltadas reconstruyen las variantes
+        seleccionadas por la solución exacta, con el costo y la cobertura
+        acumulados.</p>
+        <div class="table-scroll">
+          <table class="coverage-table">
+            <thead><tr><th>Variante</th><th>Costo</th><th>Riesgos nuevos</th>
+            <th>Costo acumulado</th><th>Riesgos acumulados</th></tr></thead>
+            <tbody><tr class="path-audit"><td>E01:completa</td><td>3</td><td>R1, R2, R3</td><td>3</td><td>R1, R2, R3</td></tr><tr class="path-audit"><td>E02:completa</td><td>4</td><td>R4, R5, R6</td><td>7</td><td>R1, R2, R3, R4, R5, R6</td></tr></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section class="audit-section">
+      <h3>Traza del voraz ponderado (V1)</h3>
+      <p class="rule">En cada paso se elige la candidata con menor
+      <em>costo / riesgos nuevos</em>; si dos empatan, la de identificador menor
+      en orden lexicográfico. Costo del voraz: <strong>10</strong>;
+      costo mínimo (DP exacta): <strong>7</strong>.</p>
+      <div class="table-scroll"><table class="coverage-table"><thead><tr><th>Paso</th><th>Elegida</th><th>Costo</th><th>Riesgos nuevos</th><th>Costo / nuevos</th><th>Costo acumulado</th><th>Pendientes</th><th>Siguientes mejores</th></tr></thead><tbody><tr><td>1</td><td><strong>E03:completa</strong></td><td>3</td><td>R1, R2, R4, R5</td><td>0.7500</td><td>3</td><td>R3, R6</td><td>E01:completa (3 nuevos, costo 3); E02:completa (3 nuevos, costo 4); E04:completa (1 nuevos, costo 4)</td></tr><tr><td>2</td><td><strong>E01:completa</strong></td><td>3</td><td>R3</td><td>3.0000</td><td>6</td><td>R6</td><td>E02:completa (1 nuevos, costo 4); E04:completa (1 nuevos, costo 4); E10:completa (2 nuevos, costo 9)</td></tr><tr><td>3</td><td><strong>E02:completa</strong></td><td>4</td><td>R6</td><td>4.0000</td><td>10</td><td>Ninguno</td><td>E05:completa (1 nuevos, costo 5); E10:completa (1 nuevos, costo 9)</td></tr></tbody></table></div>
+      <p class="hint">d = 4 (mayor cantidad de riesgos que cubre una
+      candidata), H(d) = 2.0833; razón voraz/óptimo =
+      1.4286 ≤ H(d): <span class="good">sí</span>. Garantía teórica de
+      Chvátal: aplicable (cada etapa aporta una sola candidata).</p>
+    </section>
+
+    <section class="audit-section">
+      <h3>Un solo presupuesto B para auditar y acelerar (V2)</h3>
+      <p class="rule">Primero se paga la cobertura de costo mínimo, <strong>C*</strong>; el resto,
+      <strong>B − C*</strong>, es el presupuesto de la mochila 0/1. La tabla de la mochila se
+      construye <em>una sola vez</em> con presupuesto B y su última fila <strong>F[b]</strong>
+      da la mayor reducción de tiempo con <em>b</em> de presupuesto de aceleración. Las dos
+      coberturas se leen en esa misma fila: la pérdida del voraz es
+      <strong>F[B − C*] − F[B − Cv]</strong>.</p>
+      <dl class="metrics compact"><div><dt>Presupuesto B</dt><dd>30</dd></div><div><dt>C* (cobertura mínima)</dt><dd>7</dd></div><div><dt>Cv (cobertura voraz)</dt><dd>10</dd></div><div><dt>Reducción con C*</dt><dd>31</dd></div><div><dt>Reducción con Cv</dt><dd>27</dd></div><div><dt>Pérdida por el voraz</dt><dd>4</dd></div></dl>
+
+      <div class="table-scroll"><table class="coverage-table"><thead><tr><th>Cobertura</th><th>Variantes auditadas</th><th>Costo C</th><th>Queda para acelerar (B − C)</th><th>Lectura de la última fila</th><th>Duración total</th><th>Etapas aceleradas</th></tr></thead><tbody><tr><td>Mínima (exacta)</td><td>E01:completa, E02:completa</td><td>7</td><td>30 − 7 = 23</td><td>F[23] = 31</td><td>89</td><td>E01, E02, E03, E04, E05, E06</td></tr><tr><td>Voraz</td><td>E01:completa, E02:completa, E03:completa</td><td>10</td><td>30 − 10 = 20</td><td>F[20] = 27</td><td>93</td><td>E01, E02, E03, E04, E05</td></tr></tbody></table></div>
+      <details open>
+        <summary>Ver la última fila de la tabla DP</summary>
+        <p class="legend"><span class="legend-accelerate">●</span> F[B − C*]
+        <span class="legend-skip">●</span> F[B − Cv]
+        <span class="legend-start">●</span> ambas coinciden</p>
+        <div class="table-scroll"><table class="dp-table"><thead><tr><th scope="col">b</th><th scope="col">0</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th><th scope="col">9</th><th scope="col">10</th><th scope="col">11</th><th scope="col">12</th><th scope="col">13</th><th scope="col">14</th><th scope="col">15</th><th scope="col">16</th><th scope="col">17</th><th scope="col">18</th><th scope="col">19</th><th scope="col">20</th><th scope="col">21</th><th scope="col">22</th><th scope="col">23</th><th scope="col">24</th><th scope="col">25</th><th scope="col">26</th><th scope="col">27</th><th scope="col">28</th><th scope="col">29</th><th scope="col">30</th></tr></thead><tbody><tr><th scope="row">F[b]</th><td>0</td><td>0</td><td>3</td><td>4</td><td>5</td><td>7</td><td>8</td><td>10</td><td>11</td><td>12</td><td>14</td><td>15</td><td>16</td><td>18</td><td>19</td><td>20</td><td>22</td><td>23</td><td>24</td><td>26</td><td class="hl-greedy" title="B − Cv = 20">27</td><td>28</td><td>29</td><td class="hl-exact" title="B − C* = 23">31</td><td>32</td><td>33</td><td>35</td><td>36</td><td>37</td><td>38</td><td>40</td></tr></tbody></table></div>
+      </details>
+      <p class="hint">La pérdida es fila[B - C*] - fila[B - Cv], leída en la última fila de la tabla DP de la mochila. Esta descomposición fija primero la cobertura de costo mínimo; el óptimo conjunto de la Etapa 3 puede diferir si conviene una cobertura más cara.</p>
+    </section>
+
+              <p class="files">Archivos: <code>variante_2.json</code> ·
+              <code>resultado_variante_2.json</code></p>
+            </section>
+            </main>
+  <footer>Generado por <code>py -3 -m subproyecto3 generar-informe</code>. Los resultados detallados también están en los archivos JSON asociados.</footer>
+</body>
+</html>

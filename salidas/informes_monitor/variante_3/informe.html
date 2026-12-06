@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resultados de aceleración, auditoría y flujos DAG</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, Segoe UI, sans-serif; color: #172033; background: #f3f6fb; }
+    body { margin: 0; }
+    header { padding: 2rem max(1rem, calc((100% - 1100px) / 2)); background: #14213d; color: white; }
+    header p { max-width: 720px; line-height: 1.6; color: #dce5f6; }
+    main { max-width: 1100px; margin: 1.5rem auto; padding: 0 1rem 2rem; }
+    .card { background: white; border: 1px solid #dfe5ef; border-radius: 12px; margin: 1rem 0; padding: 1.25rem; box-shadow: 0 3px 12px #1720330b; }
+    h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); }
+    h2 { margin: .25rem 0 1rem; }
+    .eyebrow { color: #4263a0; text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; font-weight: 700; }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .75rem; }
+    .metrics div { background: #f3f6fb; border-radius: 8px; padding: .8rem; }
+    dt { font-size: .85rem; color: #53627a; } dd { margin: .25rem 0 0; font-size: 1.35rem; font-weight: 700; }
+    details { margin-top: 1rem; } summary { cursor: pointer; color: #234a8a; font-weight: 650; }
+    .hint, .files { color: #53627a; font-size: .9rem; }
+    code { background: #eef2f8; padding: .15rem .35rem; border-radius: 4px; }
+    .table-scroll { overflow-x: auto; }
+    table { border-collapse: collapse; font-size: .82rem; }
+    th, td { border: 1px solid #dfe5ef; padding: .35rem .5rem; text-align: right; }
+    thead th, tbody th { background: #eef2f8; }
+    td.path-accelerate { background: #b7efce; color: #104c2b; font-weight: 800; outline: 2px solid #21834a; outline-offset: -2px; }
+    td.path-skip { background: #ffedaa; color: #594500; font-weight: 800; outline: 2px solid #c18a00; outline-offset: -2px; }
+    td.path-start { background: #cfe0ff; color: #183c78; font-weight: 800; outline: 2px solid #4875c1; outline-offset: -2px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .9rem; }
+    .legend-accelerate { color: #21834a; } .legend-skip { color: #b77c00; } .legend-start { color: #4875c1; }
+    .decisions { line-height: 1.8; }
+    .audit-section { margin-top: 1.5rem; padding-top: .5rem; border-top: 1px solid #dfe5ef; }
+    .coverage-table { width: 100%; }
+    .coverage-table td { text-align: left; vertical-align: top; }
+    .coverage-table td.path-audit { background: #d7f4e3; color: #104c2b; font-weight: 650; }
+
+    .coverage-table thead th { text-align: left; }
+    .note { background: #fff7e0; border-left: 4px solid #c18a00; border-radius: 6px; padding: .6rem .85rem; margin: 1rem 0; font-size: .9rem; color: #4a3a00; }
+    .note ul { margin: .35rem 0 0; padding-left: 1.2rem; }
+    .metrics.compact { margin: .75rem 0; }
+    .rule { color: #35435c; font-size: .92rem; line-height: 1.55; }
+    td.hl-exact { background: #b7efce; color: #104c2b; font-weight: 800; outline: 2px solid #21834a; outline-offset: -2px; }
+    td.hl-greedy { background: #ffedaa; color: #594500; font-weight: 800; outline: 2px solid #c18a00; outline-offset: -2px; }
+    td.hl-both { background: #cfe0ff; color: #183c78; font-weight: 800; outline: 2px solid #4875c1; outline-offset: -2px; }
+    .good { color: #104c2b; font-weight: 700; } .bad { color: #8a1c1c; font-weight: 700; }
+
+    footer { max-width: 1100px; margin: 0 auto; padding: 0 1rem 2rem; color: #53627a; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Resultados: aceleración, auditoría y flujos DAG</h1>
+    <p>El informe presenta, según lo que cada archivo declara: la programación dinámica de aceleración, la cobertura de riesgos no ponderada y ponderada con la traza del voraz, el reparto de un solo presupuesto entre auditoría y aceleración, y la ruta crítica de un flujo paralelo con su heurística y su óptimo. Las secciones que no aplican a un archivo se omiten y se indica el motivo.</p>
+  </header>
+  <main>
+            <section class="card">
+              <p class="eyebrow">10 etapas · 1 categoría de riesgo · variante «paralelo_sin_cruce»</p>
+              <h2>variante_3</h2>
+              <dl class="metrics">
+                <div><dt>Presupuesto aceleración</dt><dd>20</dd></div>
+                <div><dt>Presupuesto conjunto</dt><dd>No declarado</dd></div>
+              </dl>
+              <div class="note"><strong>Secciones que no aplican a este archivo</strong><ul><li><strong>Aceleración de la cadena (Etapa 1):</strong> no forma parte de la variante «paralelo_sin_cruce».</li><li><strong>Cobertura de riesgos (V1):</strong> no forma parte de la variante «paralelo_sin_cruce».</li><li><strong>Un solo presupuesto B (V2):</strong> no forma parte de la variante «paralelo_sin_cruce».</li></ul></div>
+
+    <section class="audit-section">
+      <h3>Flujo paralelo sin cruce: ruta crítica y aceleración (V3)</h3>
+      <p class="rule">La duración del flujo es la ruta más larga, calculada en
+      orden topológico en O(n + m). Ruta crítica sin acelerar:
+      <strong>E01 → E02 → E03 → E04 → E10</strong> (69).
+      Si hay varias rutas críticas se toma la lexicográficamente menor.</p>
+      <dl class="metrics compact"><div><dt>Etapas</dt><dd>10</dd></div><div><dt>Aristas</dt><dd>11</dd></div><div><dt>Presupuesto B</dt><dd>20</dd></div><div><dt>Duración sin acelerar</dt><dd>69</dd></div></dl>
+      <div class="table-scroll"><table class="coverage-table"><thead><tr><th>Método</th><th>Etapas aceleradas</th><th>Costo</th><th>Sobra del presupuesto</th><th>Duración</th><th>Reducción</th><th>Ruta crítica final</th></tr></thead><tbody><tr><td>Exacto</td><td>E01, E02, E07, E10</td><td>19</td><td>1</td><td><strong>48</strong></td><td>21</td><td>E01 → E02 → E03 → E04 → E10</td></tr><tr><td>Heurística</td><td>E02, E03, E06, E07</td><td>17</td><td>3</td><td><strong>57</strong></td><td>12</td><td>E01 → E02 → E03 → E04 → E10</td></tr></tbody></table></div>
+      <p class="rule"><span class="bad">La heurística pierde 9 unidades de reducción</span> respecto del óptimo (57 frente a 48 de duración).</p>
+      <details open>
+        <summary>Traza de la heurística</summary>
+        <p class="rule">En cada paso se acelera, entre las etapas de la ruta crítica actual que
+        aún no están aceleradas, reducen tiempo y caben en lo que queda del presupuesto, la de
+        mayor razón d/c (las de costo 0 van primero); si empatan, la de mayor d y luego la de
+        menor índice. Después se recalcula la ruta crítica.</p>
+        <div class="table-scroll"><table class="coverage-table"><thead><tr><th>Paso</th><th>Ruta crítica</th><th>Duración antes</th><th>Etapas elegibles de la ruta</th><th>Elegida</th><th>Costo acumulado</th><th>Duración después</th></tr></thead><tbody><tr><td>1</td><td>E01 → E02 → E03 → E04 → E10</td><td>69</td><td>E02 (d=8, c=5, d/c=1.60); E03 (d=4, c=3, d/c=1.33); E10 (d=10, c=8, d/c=1.25); E04 (d=7, c=6, d/c=1.17); E01 (d=3, c=4, d/c=0.75)</td><td><strong>E02</strong></td><td>5</td><td>65</td></tr><tr><td>2</td><td>E01 → E05 → E06 → E07 → E10</td><td>65</td><td>E07 (d=4, c=2, d/c=2.00); E06 (d=9, c=7, d/c=1.29); E10 (d=10, c=8, d/c=1.25); E05 (d=5, c=4, d/c=1.25); E01 (d=3, c=4, d/c=0.75)</td><td><strong>E07</strong></td><td>7</td><td>61</td></tr><tr><td>3</td><td>E01 → E02 → E03 → E04 → E10</td><td>61</td><td>E03 (d=4, c=3, d/c=1.33); E10 (d=10, c=8, d/c=1.25); E04 (d=7, c=6, d/c=1.17); E01 (d=3, c=4, d/c=0.75)</td><td><strong>E03</strong></td><td>10</td><td>61</td></tr><tr><td>4</td><td>E01 → E05 → E06 → E07 → E10</td><td>61</td><td>E06 (d=9, c=7, d/c=1.29); E10 (d=10, c=8, d/c=1.25); E05 (d=5, c=4, d/c=1.25); E01 (d=3, c=4, d/c=0.75)</td><td><strong>E06</strong></td><td>17</td><td>57</td></tr></tbody></table></div>
+      </details>
+    </section>
+
+              <p class="files">Archivos: <code>variante_3.json</code> ·
+              <code>resultado_variante_3.json</code></p>
+            </section>
+            </main>
+  <footer>Generado por <code>py -3 -m subproyecto3 generar-informe</code>. Los resultados detallados también están en los archivos JSON asociados.</footer>
+</body>
+</html>

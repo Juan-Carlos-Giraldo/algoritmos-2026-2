@@ -67,7 +67,7 @@ anterior se prueba solo para garantizar compatibilidad del cargador.
 | C3-03 | Método heurístico | Solución factible; pérdida de reducción medida frente al exacto |
 | C3-04 | Mejora local/recocido | Factibilidad, no empeoramiento de la solución inicial y reproducibilidad con la misma semilla |
 | C3-05 | Ruta más larga de DAG | Coincide con cálculo manual en grafo pequeño |
-| C3-06 | DAG exacto | Se verifica el óptimo en instancia pequeña y se rechaza más de 15 etapas |
+| C3-06 | DAG exacto | Se verifica el óptimo en instancia pequeña y se rechaza más de 15 etapas en un DAG no lineal; en una cadena coincide con la mochila |
 | C3-07 | DAG heurístico | Es factible; instancia con resultado subóptimo documentada en `ETAPA-3.md` |
 | C3-08 | Comparación de métodos | Incluye objetivo, costos, tiempo y carácter exacto; se exporta a JSON |
 | C3-09 | Medición de conjunto/DAG | Registra tiempos con tamaños escalables y genera gráficas |
@@ -82,7 +82,12 @@ comparación de cotas, límite de fuerza bruta, exportación CLI e informe HTML
 con resultados ponderados y la reconstrucción de DP. `tests/test_stage3.py`
 verifica la DP conjunta, la infactibilidad, la factibilidad/reproducibilidad de
 las heurísticas, la ruta crítica, el límite de enumeración DAG, el contraejemplo
-no óptimo y la exportación CLI.
+no óptimo y la exportación CLI. `tests/test_stage4.py` cubre la segunda
+entrega: voraz ponderado y su traza, cota H(d), un solo presupuesto B, DAG
+(ruta crítica, heurística, exacto y cadena igual a la mochila), datos del
+monitor, errores de entrada sin traceback y el informe HTML de cada variante
+(secciones que aplican y omitidas, lectura de la última fila de V2, DAG grande
+sin exacto y etapas de costo 0).
 
 La validación experimental reproducible se ejecuta aparte con
 `py -3 medir_complejidad.py`; su salida verificable incluye CSV, JSON y

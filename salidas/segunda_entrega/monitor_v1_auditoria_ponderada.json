@@ -1,0 +1,251 @@
+{
+  "variante": "Datos del monitor · G3 V1: auditoría ponderada (variante_1.json)",
+  "entrada": "data-segunda-entrega/g3/variante_1.json",
+  "semilla": 20261206,
+  "tiempo": {
+    "repeticiones": 5,
+    "mediana_s": 0.0003236000193282962,
+    "minimo_s": 0.0003114999854005873,
+    "maximo_s": 0.00038109999150037766
+  },
+  "oraculo_fuerza_bruta": {
+    "costo_minimo": 13,
+    "variantes": [
+      "E01",
+      "E05",
+      "E06"
+    ]
+  },
+  "sensibilidad_al_desempate": {
+    "regla_implementada": "razón costo/riesgos nuevos mínima; a igual razón, id de candidata lexicográficamente menor",
+    "costos_posibles_del_voraz": [
+      13,
+      14,
+      16,
+      17
+    ],
+    "nota": "La guía no fija el desempate de la auditoría; el costo del voraz depende de él."
+  },
+  "cota": {
+    "d_max": 3,
+    "H_d": 1.8333333333333333,
+    "razon_observada": 1.0769230769230769,
+    "cumple_H_d": true
+  },
+  "exacta": {
+    "variantes_auditadas": [
+      "E01:completa",
+      "E05:completa",
+      "E06:completa"
+    ],
+    "costo_auditoria": 13
+  },
+  "voraz": {
+    "variantes_auditadas": [
+      "E01:completa",
+      "E03:completa",
+      "E05:completa",
+      "E09:completa"
+    ],
+    "costo_auditoria": 14
+  },
+  "traza_voraz": [
+    {
+      "paso": 1,
+      "elegida": "E03:completa",
+      "costo": 3,
+      "riesgos_nuevos": [
+        "R3",
+        "R5",
+        "R6"
+      ],
+      "razon_costo_por_riesgo_nuevo": 1.0,
+      "riesgos_cubiertos_acumulados": [
+        "R3",
+        "R5",
+        "R6"
+      ],
+      "riesgos_pendientes": [
+        "R1",
+        "R2",
+        "R4",
+        "R7",
+        "R8"
+      ],
+      "costo_acumulado": 3,
+      "siguientes_mejores_candidatas": [
+        {
+          "candidata": "E05:completa",
+          "riesgos_nuevos": 2,
+          "costo": 2
+        },
+        {
+          "candidata": "E01:completa",
+          "riesgos_nuevos": 3,
+          "costo": 4
+        },
+        {
+          "candidata": "E10:completa",
+          "riesgos_nuevos": 3,
+          "costo": 4
+        }
+      ]
+    },
+    {
+      "paso": 2,
+      "elegida": "E01:completa",
+      "costo": 4,
+      "riesgos_nuevos": [
+        "R1",
+        "R2"
+      ],
+      "razon_costo_por_riesgo_nuevo": 2.0,
+      "riesgos_cubiertos_acumulados": [
+        "R1",
+        "R2",
+        "R3",
+        "R5",
+        "R6"
+      ],
+      "riesgos_pendientes": [
+        "R4",
+        "R7",
+        "R8"
+      ],
+      "costo_acumulado": 7,
+      "siguientes_mejores_candidatas": [
+        {
+          "candidata": "E05:completa",
+          "riesgos_nuevos": 1,
+          "costo": 2
+        },
+        {
+          "candidata": "E07:completa",
+          "riesgos_nuevos": 2,
+          "costo": 4
+        },
+        {
+          "candidata": "E10:completa",
+          "riesgos_nuevos": 2,
+          "costo": 4
+        }
+      ]
+    },
+    {
+      "paso": 3,
+      "elegida": "E05:completa",
+      "costo": 2,
+      "riesgos_nuevos": [
+        "R4"
+      ],
+      "razon_costo_por_riesgo_nuevo": 2.0,
+      "riesgos_cubiertos_acumulados": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "riesgos_pendientes": [
+        "R7",
+        "R8"
+      ],
+      "costo_acumulado": 9,
+      "siguientes_mejores_candidatas": [
+        {
+          "candidata": "E10:completa",
+          "riesgos_nuevos": 2,
+          "costo": 4
+        },
+        {
+          "candidata": "E09:completa",
+          "riesgos_nuevos": 2,
+          "costo": 5
+        },
+        {
+          "candidata": "E06:completa",
+          "riesgos_nuevos": 2,
+          "costo": 7
+        }
+      ]
+    },
+    {
+      "paso": 4,
+      "elegida": "E09:completa",
+      "costo": 5,
+      "riesgos_nuevos": [
+        "R7",
+        "R8"
+      ],
+      "razon_costo_por_riesgo_nuevo": 2.5,
+      "riesgos_cubiertos_acumulados": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7",
+        "R8"
+      ],
+      "riesgos_pendientes": [],
+      "costo_acumulado": 14,
+      "siguientes_mejores_candidatas": [
+        {
+          "candidata": "E06:completa",
+          "riesgos_nuevos": 2,
+          "costo": 7
+        },
+        {
+          "candidata": "E07:completa",
+          "riesgos_nuevos": 1,
+          "costo": 4
+        },
+        {
+          "candidata": "E10:completa",
+          "riesgos_nuevos": 1,
+          "costo": 4
+        }
+      ]
+    }
+  ],
+  "verificaciones": [
+    {
+      "control": "costo mínimo de la DP = fuerza bruta",
+      "obtenido": 13,
+      "esperado": 13,
+      "cumple": true
+    },
+    {
+      "control": "el voraz repite su traza eligiendo costo/nuevos mínimo",
+      "obtenido": true,
+      "esperado": true,
+      "cumple": true
+    },
+    {
+      "control": "el voraz cubre todos los riesgos",
+      "obtenido": [],
+      "esperado": [],
+      "cumple": true
+    },
+    {
+      "control": "costo del voraz >= óptimo",
+      "obtenido": true,
+      "esperado": true,
+      "cumple": true
+    },
+    {
+      "control": "el costo del voraz es alcanzable con algún desempate",
+      "obtenido": true,
+      "esperado": true,
+      "cumple": true
+    },
+    {
+      "control": "costo del voraz <= H(d) · óptimo",
+      "obtenido": true,
+      "esperado": true,
+      "cumple": true
+    }
+  ]
+}

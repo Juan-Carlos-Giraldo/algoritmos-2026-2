@@ -1,0 +1,296 @@
+{
+  "variante": "Datos del monitor · G3 V3: paralelo sin cruce (variante_3.json)",
+  "entrada": "data-segunda-entrega/g3/variante_3.json",
+  "semilla": 20261206,
+  "tiempo": {
+    "heuristica": {
+      "repeticiones": 5,
+      "mediana_s": 0.0002771999570541084,
+      "minimo_s": 0.00020050001330673695,
+      "maximo_s": 0.00041470001451671124
+    },
+    "exacta": {
+      "repeticiones": 5,
+      "mediana_s": 0.0015366000006906688,
+      "minimo_s": 0.0014411999727599323,
+      "maximo_s": 0.0016530000139027834
+    }
+  },
+  "oraculo_fuerza_bruta": {
+    "duracion_optima": 48,
+    "costo": 19,
+    "duracion_base": 69
+  },
+  "heuristica": {
+    "formato_entrada": "G3",
+    "metodo": "heuristico_ruta_critica",
+    "exacta": false,
+    "n": 10,
+    "m": 11,
+    "presupuesto_aceleracion": 20,
+    "costo_aceleracion": 17,
+    "presupuesto_restante": 3,
+    "etapas_aceleradas": [
+      "E02",
+      "E03",
+      "E06",
+      "E07"
+    ],
+    "duracion_base": 69,
+    "reduccion_ruta_critica": 12,
+    "duracion_ruta_critica": 57,
+    "ruta_critica": [
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "E10"
+    ],
+    "factible": true,
+    "traza": [
+      {
+        "paso": 1,
+        "ruta_critica": [
+          "E01",
+          "E02",
+          "E03",
+          "E04",
+          "E10"
+        ],
+        "duracion_antes": 69,
+        "elegibles": [
+          {
+            "etapa": "E02",
+            "reduccion": 8,
+            "costo": 5,
+            "razon": 1.6
+          },
+          {
+            "etapa": "E03",
+            "reduccion": 4,
+            "costo": 3,
+            "razon": 1.3333333333333333
+          },
+          {
+            "etapa": "E10",
+            "reduccion": 10,
+            "costo": 8,
+            "razon": 1.25
+          },
+          {
+            "etapa": "E04",
+            "reduccion": 7,
+            "costo": 6,
+            "razon": 1.1666666666666667
+          },
+          {
+            "etapa": "E01",
+            "reduccion": 3,
+            "costo": 4,
+            "razon": 0.75
+          }
+        ],
+        "elegida": "E02",
+        "costo_acumulado": 5,
+        "duracion_despues": 65
+      },
+      {
+        "paso": 2,
+        "ruta_critica": [
+          "E01",
+          "E05",
+          "E06",
+          "E07",
+          "E10"
+        ],
+        "duracion_antes": 65,
+        "elegibles": [
+          {
+            "etapa": "E07",
+            "reduccion": 4,
+            "costo": 2,
+            "razon": 2.0
+          },
+          {
+            "etapa": "E06",
+            "reduccion": 9,
+            "costo": 7,
+            "razon": 1.2857142857142858
+          },
+          {
+            "etapa": "E10",
+            "reduccion": 10,
+            "costo": 8,
+            "razon": 1.25
+          },
+          {
+            "etapa": "E05",
+            "reduccion": 5,
+            "costo": 4,
+            "razon": 1.25
+          },
+          {
+            "etapa": "E01",
+            "reduccion": 3,
+            "costo": 4,
+            "razon": 0.75
+          }
+        ],
+        "elegida": "E07",
+        "costo_acumulado": 7,
+        "duracion_despues": 61
+      },
+      {
+        "paso": 3,
+        "ruta_critica": [
+          "E01",
+          "E02",
+          "E03",
+          "E04",
+          "E10"
+        ],
+        "duracion_antes": 61,
+        "elegibles": [
+          {
+            "etapa": "E03",
+            "reduccion": 4,
+            "costo": 3,
+            "razon": 1.3333333333333333
+          },
+          {
+            "etapa": "E10",
+            "reduccion": 10,
+            "costo": 8,
+            "razon": 1.25
+          },
+          {
+            "etapa": "E04",
+            "reduccion": 7,
+            "costo": 6,
+            "razon": 1.1666666666666667
+          },
+          {
+            "etapa": "E01",
+            "reduccion": 3,
+            "costo": 4,
+            "razon": 0.75
+          }
+        ],
+        "elegida": "E03",
+        "costo_acumulado": 10,
+        "duracion_despues": 61
+      },
+      {
+        "paso": 4,
+        "ruta_critica": [
+          "E01",
+          "E05",
+          "E06",
+          "E07",
+          "E10"
+        ],
+        "duracion_antes": 61,
+        "elegibles": [
+          {
+            "etapa": "E06",
+            "reduccion": 9,
+            "costo": 7,
+            "razon": 1.2857142857142858
+          },
+          {
+            "etapa": "E10",
+            "reduccion": 10,
+            "costo": 8,
+            "razon": 1.25
+          },
+          {
+            "etapa": "E05",
+            "reduccion": 5,
+            "costo": 4,
+            "razon": 1.25
+          },
+          {
+            "etapa": "E01",
+            "reduccion": 3,
+            "costo": 4,
+            "razon": 0.75
+          }
+        ],
+        "elegida": "E06",
+        "costo_acumulado": 17,
+        "duracion_despues": 57
+      }
+    ]
+  },
+  "exacta": {
+    "formato_entrada": "G3",
+    "metodo": "exacto_dag",
+    "exacta": true,
+    "n": 10,
+    "m": 11,
+    "presupuesto_aceleracion": 20,
+    "costo_aceleracion": 19,
+    "presupuesto_restante": 1,
+    "etapas_aceleradas": [
+      "E01",
+      "E02",
+      "E07",
+      "E10"
+    ],
+    "duracion_base": 69,
+    "reduccion_ruta_critica": 21,
+    "duracion_ruta_critica": 48,
+    "ruta_critica": [
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "E10"
+    ],
+    "factible": true
+  },
+  "verificaciones": [
+    {
+      "control": "duración base = ruta más larga independiente",
+      "obtenido": 69,
+      "esperado": 69,
+      "cumple": true
+    },
+    {
+      "control": "duración del óptimo = fuerza bruta",
+      "obtenido": 48,
+      "esperado": 48,
+      "cumple": true
+    },
+    {
+      "control": "costo del óptimo = fuerza bruta",
+      "obtenido": 19,
+      "esperado": 19,
+      "cumple": true
+    },
+    {
+      "control": "duración del subconjunto exacto, recalculada",
+      "obtenido": 48,
+      "esperado": 48,
+      "cumple": true
+    },
+    {
+      "control": "duración del subconjunto heurístico, recalculada",
+      "obtenido": 57,
+      "esperado": 57,
+      "cumple": true
+    },
+    {
+      "control": "la heurística respeta B",
+      "obtenido": true,
+      "esperado": true,
+      "cumple": true
+    },
+    {
+      "control": "la heurística no mejora al óptimo",
+      "obtenido": true,
+      "esperado": true,
+      "cumple": true
+    }
+  ]
+}

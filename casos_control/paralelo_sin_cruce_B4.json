@@ -1,0 +1,11 @@
+{
+  "_nota": "INSTANCIA CONSTRUIDA POR EL EQUIPO: la guia fija el grafo A->B, A->C, B->C, C->D, B=4 y los resultados (heuristica {B} con duracion 35, optimo {C} con duracion 28), pero no publica los tiempos ni los costos de las etapas. Los de este archivo son una eleccion del equipo que reproduce esos resultados.",
+  "presupuesto": 4,
+  "etapas": [
+    {"id": "A", "tiempo_ejecucion": 5,  "costo_aceleracion": 4, "duracion_acelerada": 5},
+    {"id": "B", "tiempo_ejecucion": 10, "costo_aceleracion": 1, "duracion_acelerada": 5},
+    {"id": "C", "tiempo_ejecucion": 20, "costo_aceleracion": 4, "duracion_acelerada": 8},
+    {"id": "D", "tiempo_ejecucion": 5,  "costo_aceleracion": 4, "duracion_acelerada": 5}
+  ],
+  "precedencias": [["A", "B"], ["A", "C"], ["B", "C"], ["C", "D"]]
+}

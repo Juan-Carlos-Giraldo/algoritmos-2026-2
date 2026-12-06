@@ -54,8 +54,15 @@ completo, que contiene las 20 etapas, el flujo, los 12 riesgos y sus variantes.
 | Campo | Tipo | Obligatorio | Significado |
 |---|---|---:|---|
 | `numero_etapas` | entero no negativo | Sí | Debe coincidir con la cantidad de elementos de `etapas`. |
-| `presupuesto_aceleracion_B` | entero no negativo | Sí | Presupuesto usado por la DP de aceleración de la Etapa 1. |
-| `presupuesto_conjunto_aceleracion_y_auditoria` | entero no negativo | Sí | Presupuesto reservado al caso conjunto de aceleración y auditoría. La Etapa 1 lo conserva, pero no lo consume. |
+| `presupuesto_aceleracion_B` | entero no negativo | Uno de los dos | Presupuesto usado por la DP de aceleración de la Etapa 1. |
+| `presupuesto_conjunto_aceleracion_y_auditoria` | entero no negativo | Uno de los dos | Presupuesto reservado al caso conjunto de aceleración y auditoría. La Etapa 1 lo conserva, pero no lo consume. |
+
+Segunda entrega: cada variante declara un solo presupuesto (V1 y V3, el de
+aceleración; V2, el conjunto). Debe estar al menos uno. Si falta el de
+aceleración se toma el conjunto, porque en V2 es el único B; si falta el
+conjunto, los comandos que lo necesitan (`conjunto`, `presupuesto-unico` sin
+`--presupuesto`) responden con un error claro. Un valor presente sigue
+validándose: negativo, booleano o no entero se rechaza.
 | `numero_categorias_riesgo` | entero no negativo | Sí | Debe coincidir con la cantidad de registros en `categorias_riesgo`. |
 
 ### 2.2 Flujo
@@ -85,6 +92,7 @@ flujos DAG generales, incluidas ramificaciones y componentes independientes.
 | `reduccion_tiempo_si_acelera` | entero no negativo | No puede superar `duracion_normal`. | *d_i*. |
 | `riesgos_cubiertos_auditoria_completa` | lista de IDs | Todos los IDs deben estar declarados en `categorias_riesgo`. | Cobertura completa asociada a la etapa. |
 | `variaciones_auditoria` | lista no vacía | Cada variante tiene id único dentro de la etapa, costo y lista de riesgos. | Opciones de auditoría que se guardan para etapas posteriores. |
+| `costo_auditoria` | entero no negativo, opcional | Datos del monitor: una interacción por etapa. Debe coincidir con el costo de la variación `completa`; si `variaciones_auditoria` falta, se genera la variación `completa` con este costo y `riesgos_cubiertos_auditoria_completa`. | Costo de la auditoría completa. |
 
 La duración acelerada se deriva internamente:
 

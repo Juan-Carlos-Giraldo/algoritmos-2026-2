@@ -89,11 +89,13 @@ etapas y \(m\) el número de aristas.
   recalcula la ruta crítica y elige la duración mínima; los empates se
   resuelven por menor costo y luego por IDs. Complejidad
   \(O(2^n(n+m))\), límite por defecto de 15 etapas configurable con
-  `--max-etapas`.
+  `--max-etapas`. Si el flujo es una cadena, el exacto es la Mochila 0/1 de la
+  Etapa 1 (\(O(nB)\), sin límite de etapas).
 - **Heurístico:** en cada iteración recalcula la ruta crítica actual y elige
   una etapa aún no acelerada sobre ella que quepa en el presupuesto y tenga
-  reducción positiva máxima por costo. Los empates se resuelven por ID.
-  Complejidad \(O(n(n+m))\).
+  reducción positiva máxima por costo. Desempate (segunda entrega): mayor
+  \(d_i/c_i\); luego mayor \(d_i\); luego menor índice. Si hay varias rutas
+  críticas se toma la lexicográficamente menor. Complejidad \(O(n(n+m))\).
 
 La heurística no garantiza optimalidad. La prueba y el contraejemplo usan una
 cadena de tres etapas:
@@ -125,8 +127,8 @@ py -3 -m subproyecto3 conjunto entrada_G3_mochila_20_nodos_ejemplo.json --metodo
 py -3 -m subproyecto3 conjunto entrada_G3_mochila_20_nodos_ejemplo.json --metodo recocido_simulado --semilla 42 --iteraciones 300 --salida salidas
 ```
 
-Evaluar un DAG; la instancia de referencia tiene 20 etapas, por lo que se
-ejecuta su heurística y no la enumeración exacta:
+Evaluar un DAG; la instancia de referencia es una cadena de 20 etapas, por lo
+que `--metodo comparar` resuelve el exacto con la mochila:
 
 ```powershell
 py -3 -m subproyecto3 dag entrada_G3_mochila_20_nodos_ejemplo.json --metodo heuristico --salida salidas
@@ -157,10 +159,12 @@ E12 y E16. Los resultados se exportaron a:
 - `salidas/conjunto_entrada_G3_mochila_20_nodos_ejemplo_comparar.json`
 
 Para el DAG de referencia, la heurística aceleró E02, E03, E04, E06, E08 y
-E12, usó costo 72, obtuvo reducción 55 y ruta crítica/duración 446. La exacta
-no se ejecutó: su límite configurado es 15 y esta entrada contiene 20 etapas.
-El resultado quedó en
-`salidas/dag_entrada_G3_mochila_20_nodos_ejemplo_heuristico.json`.
+E12, usó costo 72, obtuvo reducción 55 y ruta crítica/duración 446. Como el
+flujo es una cadena, el exacto es la mochila de la Etapa 1 y logra también
+reducción 55 (la heurística coincide con el óptimo en esta instancia). Los
+resultados quedaron en
+`salidas/dag_entrada_G3_mochila_20_nodos_ejemplo_heuristico.json` y
+`salidas/dag_entrada_G3_mochila_20_nodos_ejemplo_comparar.json`.
 
 Los tiempos son observaciones de una ejecución local, no garantías de
 rendimiento. La prueba de DAG pequeña verifica el contraejemplo anterior.

@@ -9,6 +9,16 @@ from .cadena_dp import CadenaDP
 from .cargador_validador import cargar_entrada
 from .cobertura import comparar_cobertura
 from .models import Entrada
+from .reporte_variantes import (
+    CSS_EXTRA,
+    calcular_extras,
+    decidir_secciones,
+    leer_perfil,
+    render_dag,
+    render_omitidas,
+    render_presupuesto_unico,
+    render_traza_voraz,
+)
 
 
 TAMANOS_EJEMPLO = (3, 10, 25)
@@ -257,52 +267,93 @@ def _render_cobertura(cobertura: dict, traza_dp: List[dict]) -> str:
     """
 
 
-def _render_reporte(
-    resultados: List[dict],
-    comando_generador: str = "generar-ejemplos",
-) -> str:
-    tarjetas = []
-    for resultado in resultados:
-        etapas = ", ".join(resultado["etapas_aceleradas"]) or "Ninguna"
-        tarjetas.append(
-            f"""
+def _render_aceleracion(resultado: dict) -> str:
+    etapas = ", ".join(resultado["etapas_aceleradas"]) or "Ninguna"
+    return f"""
+    <section class="audit-section">
+      <h3>Aceleración de la cadena: mochila 0/1 (Etapa 1)</h3>
+      <dl class="metrics">
+        <div><dt>Costo usado</dt><dd>{resultado['costo_aceleracion']}</dd></div>
+        <div><dt>Reducción máxima</dt><dd>{resultado['reduccion_maxima']}</dd></div>
+        <div><dt>Duración total</dt><dd>{resultado['duracion_total']}</dd></div>
+      </dl>
+      <p><strong>Etapas aceleradas:</strong> {html.escape(etapas)}</p>
+      <details>
+        <summary>Ver decisiones de la reconstrucción</summary>
+        <p class="hint">Se recorre la tabla desde la última etapa y el presupuesto máximo hacia la fila cero.</p>
+        {_render_decisiones(resultado['recorrido_dp'])}
+      </details>
+      <details>
+        <summary>Ver tabla completa de programación dinámica</summary>
+        <p class="hint">Cada celda indica la mejor reducción posible con las primeras etapas y ese presupuesto. Las celdas resaltadas muestran el camino seguido al reconstruir la respuesta.</p>
+        <p class="legend"><span class="legend-accelerate">●</span> Etapa acelerada
+        <span class="legend-skip">●</span> Etapa no acelerada
+        <span class="legend-start">●</span> Inicio del recorrido</p>
+        {_render_tabla_dp(resultado['tabla_dp'], resultado['recorrido_dp'])}
+      </details>
+    </section>
+    """
+
+
+def _texto_presupuesto(valor) -> str:
+    return "No declarado" if valor is None else str(valor)
+
+
+def _render_tarjeta(resultado: dict) -> str:
+    secciones = resultado.get("secciones", ["aceleracion_cadena", "cobertura"])
+    partes = []
+    if "aceleracion_cadena" in secciones:
+        partes.append(_render_aceleracion(resultado))
+    if "cobertura" in secciones:
+        partes.append(
+            _render_cobertura(
+                resultado["cobertura_auditoria"],
+                resultado["traza_dp_cobertura_ponderada"],
+            )
+        )
+        partes.append(render_traza_voraz(resultado["cobertura_auditoria"]["ponderada"]))
+    if "presupuesto_unico" in secciones:
+        partes.append(render_presupuesto_unico(resultado["presupuesto_unico"]))
+    if "dag" in secciones:
+        partes.append(render_dag(resultado["dag"]))
+
+    variante = resultado.get("variante_monitor")
+    etiqueta_variante = f" · variante «{html.escape(variante)}»" if variante else ""
+    categorias = resultado.get("numero_categorias_riesgo")
+    if categorias is None:
+        etiqueta_riesgos = ""
+    else:
+        sufijo = "categoría" if categorias == 1 else "categorías"
+        etiqueta_riesgos = f" · {categorias} {sufijo} de riesgo"
+    omitidas = render_omitidas(resultado.get("omitidas", {}))
+    return f"""
             <section class="card">
-              <p class="eyebrow">{resultado['numero_etapas']} etapas</p>
+              <p class="eyebrow">{resultado['numero_etapas']} etapas{etiqueta_riesgos}{etiqueta_variante}</p>
               <h2>{html.escape(resultado['nombre'])}</h2>
               <dl class="metrics">
-                <div><dt>Presupuesto aceleración</dt><dd>{resultado['presupuesto_aceleracion']}</dd></div>
-                <div><dt>Presupuesto conjunto</dt><dd>{resultado['presupuesto_conjunto']}</dd></div>
-                <div><dt>Costo usado</dt><dd>{resultado['costo_aceleracion']}</dd></div>
-                <div><dt>Reducción máxima</dt><dd>{resultado['reduccion_maxima']}</dd></div>
-                <div><dt>Duración total</dt><dd>{resultado['duracion_total']}</dd></div>
+                <div><dt>Presupuesto aceleración</dt><dd>{_texto_presupuesto(resultado['presupuesto_aceleracion'])}</dd></div>
+                <div><dt>Presupuesto conjunto</dt><dd>{_texto_presupuesto(resultado['presupuesto_conjunto'])}</dd></div>
               </dl>
-              <p><strong>Etapas aceleradas:</strong> {html.escape(etapas)}</p>
-              <details>
-                <summary>Ver decisiones de la reconstrucción</summary>
-                <p class="hint">Se recorre la tabla desde la última etapa y el presupuesto máximo hacia la fila cero.</p>
-                {_render_decisiones(resultado['recorrido_dp'])}
-              </details>
-              <details>
-                <summary>Ver tabla completa de programación dinámica</summary>
-                <p class="hint">Cada celda indica la mejor reducción posible con las primeras etapas y ese presupuesto. Las celdas resaltadas muestran el camino seguido al reconstruir la respuesta.</p>
-                <p class="legend"><span class="legend-accelerate">●</span> Etapa acelerada
-                <span class="legend-skip">●</span> Etapa no acelerada
-                <span class="legend-start">●</span> Inicio del recorrido</p>
-                {_render_tabla_dp(resultado['tabla_dp'], resultado['recorrido_dp'])}
-              </details>
-              {_render_cobertura(resultado['cobertura_auditoria'], resultado['traza_dp_cobertura_ponderada'])}
+              {omitidas}
+              {''.join(partes)}
               <p class="files">Archivos: <code>{html.escape(resultado['archivo_entrada'])}</code> ·
               <code>{html.escape(resultado['archivo_salida'])}</code></p>
             </section>
             """
-        )
+
+
+def _render_reporte(
+    resultados: List[dict],
+    comando_generador: str = "generar-ejemplos",
+) -> str:
+    tarjetas = [_render_tarjeta(resultado) for resultado in resultados]
 
     documento = f"""<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Resultados de aceleración y cobertura de auditoría</title>
+  <title>Resultados de aceleración, auditoría y flujos DAG</title>
   <style>
     :root {{ color-scheme: light; font-family: system-ui, Segoe UI, sans-serif; color: #172033; background: #f3f6fb; }}
     body {{ margin: 0; }}
@@ -333,13 +384,14 @@ def _render_reporte(
     .coverage-table {{ width: 100%; }}
     .coverage-table td {{ text-align: left; vertical-align: top; }}
     .coverage-table td.path-audit {{ background: #d7f4e3; color: #104c2b; font-weight: 650; }}
+    {CSS_EXTRA}
     footer {{ max-width: 1100px; margin: 0 auto; padding: 0 1rem 2rem; color: #53627a; font-size: .9rem; }}
   </style>
 </head>
 <body>
   <header>
-    <h1>Resultados: aceleración y cobertura de auditoría</h1>
-    <p>El informe presenta la programación dinámica de aceleración, la cobertura de riesgos no ponderada y ponderada, y la comparación entre soluciones exactas y voraces. Abre las secciones para consultar las tablas y el camino de reconstrucción de cada solución.</p>
+    <h1>Resultados: aceleración, auditoría y flujos DAG</h1>
+    <p>El informe presenta, según lo que cada archivo declara: la programación dinámica de aceleración, la cobertura de riesgos no ponderada y ponderada con la traza del voraz, el reparto de un solo presupuesto entre auditoría y aceleración, y la ruta crítica de un flujo paralelo con su heurística y su óptimo. Las secciones que no aplican a un archivo se omiten y se indica el motivo.</p>
   </header>
   <main>{''.join(tarjetas)}</main>
   <footer>Generado por <code>py -3 -m subproyecto3 {html.escape(comando_generador)}</code>. Los resultados detallados también están en los archivos JSON asociados.</footer>
@@ -353,28 +405,17 @@ def _calcular_resultado(
     entrada: Entrada,
     nombre_entrada: str,
     nombre_salida: str,
+    perfil: dict | None = None,
 ) -> dict:
-    solver = CadenaDP(entrada)
-    tabla = solver.tabla_dp()
-    aceleradas, reduccion, fila_final = solver.reconstruir(tabla)
-    recorrido = _crear_recorrido_dp(tabla, entrada)
-    aceleradas_set = set(aceleradas)
-    costo = sum(
-        etapa.costo_aceleracion
-        for etapa in entrada.etapas
-        if etapa.id in aceleradas_set
-    )
-    cobertura = {
-        "no_ponderada": comparar_cobertura(entrada),
-        "ponderada": comparar_cobertura(entrada, ponderado=True),
-    }
-    return {
+    perfil = perfil or {}
+    secciones, omitidas = decidir_secciones(entrada, perfil)
+    declara_aceleracion = perfil.get("declara_aceleracion", True)
+    resultado = {
         "entrada": nombre_entrada,
         "archivo_salida": nombre_salida,
         "formato_entrada": entrada.formato,
-        "metodo": "programacion_dinamica_0_1",
-        "exacta": True,
-        "presupuesto_aceleracion": entrada.presupuesto,
+        "variante_monitor": perfil.get("variante"),
+        "presupuesto_aceleracion": entrada.presupuesto if declara_aceleracion else None,
         "presupuesto_conjunto": entrada.presupuesto_conjunto,
         "numero_etapas": len(entrada.etapas),
         "numero_categorias_riesgo": len(entrada.categorias),
@@ -382,19 +423,47 @@ def _calcular_resultado(
             {"origen": origen, "destino": destino}
             for origen, destino in entrada.precedencias
         ],
-        "costo_aceleracion": costo,
-        "etapas_aceleradas": aceleradas,
-        "reduccion_maxima": reduccion,
-        "duracion_total": solver.duracion_total(aceleradas),
-        "fila_final": fila_final,
-        "tabla_dp": tabla,
-        "recorrido_dp": recorrido,
-        "cobertura_auditoria": cobertura,
-        "traza_dp_cobertura_ponderada": _crear_traza_dp_cobertura(
+        "secciones": secciones,
+        "omitidas": omitidas,
+    }
+
+    if "aceleracion_cadena" in secciones:
+        solver = CadenaDP(entrada)
+        tabla = solver.tabla_dp()
+        aceleradas, reduccion, fila_final = solver.reconstruir(tabla)
+        aceleradas_set = set(aceleradas)
+        costo = sum(
+            etapa.costo_aceleracion
+            for etapa in entrada.etapas
+            if etapa.id in aceleradas_set
+        )
+        resultado.update(
+            {
+                "metodo": "programacion_dinamica_0_1",
+                "exacta": True,
+                "costo_aceleracion": costo,
+                "etapas_aceleradas": aceleradas,
+                "reduccion_maxima": reduccion,
+                "duracion_total": solver.duracion_total(aceleradas),
+                "fila_final": fila_final,
+                "tabla_dp": tabla,
+                "recorrido_dp": _crear_recorrido_dp(tabla, entrada),
+            }
+        )
+
+    if "cobertura" in secciones:
+        cobertura = {
+            "no_ponderada": comparar_cobertura(entrada),
+            "ponderada": comparar_cobertura(entrada, ponderado=True),
+        }
+        resultado["cobertura_auditoria"] = cobertura
+        resultado["traza_dp_cobertura_ponderada"] = _crear_traza_dp_cobertura(
             entrada,
             cobertura["ponderada"]["exacta"],
-        ),
-    }
+        )
+
+    resultado.update(calcular_extras(entrada, secciones))
+    return resultado
 
 
 def generar_ejemplos(directorio_salida: str | Path) -> List[Path]:
@@ -456,6 +525,7 @@ def generar_informe(
         entrada,
         entrada_path.name,
         archivo_resultado.name,
+        leer_perfil(entrada_path),
     )
     archivo_resultado.write_text(
         json.dumps(resultado, ensure_ascii=False, indent=2) + "\n",

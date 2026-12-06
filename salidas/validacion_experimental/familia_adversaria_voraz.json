@@ -1,0 +1,72 @@
+{
+  "construction": "dos filas (óptimo=2) y k columnas de tamaño 2^j; el voraz elige las k columnas",
+  "points": [
+    {
+      "k": 2,
+      "r": 6,
+      "greedy_reference": 2,
+      "greedy_bitmask": 2,
+      "optimum": 2,
+      "optimum_verified_by_dp": 2,
+      "ratio": 1.0,
+      "H_r": 2.45,
+      "within_H_r": true
+    },
+    {
+      "k": 3,
+      "r": 14,
+      "greedy_reference": 3,
+      "greedy_bitmask": 3,
+      "optimum": 2,
+      "optimum_verified_by_dp": 2,
+      "ratio": 1.5,
+      "H_r": 3.2515623265623264,
+      "within_H_r": true
+    },
+    {
+      "k": 4,
+      "r": 30,
+      "greedy_reference": 4,
+      "greedy_bitmask": 4,
+      "optimum": 2,
+      "optimum_verified_by_dp": null,
+      "ratio": 2.0,
+      "H_r": 3.994987130920391,
+      "within_H_r": true
+    },
+    {
+      "k": 5,
+      "r": 62,
+      "greedy_reference": 5,
+      "greedy_bitmask": 5,
+      "optimum": 2,
+      "optimum_verified_by_dp": null,
+      "ratio": 2.5,
+      "H_r": 4.7123928878327535,
+      "within_H_r": true
+    },
+    {
+      "k": 6,
+      "r": 126,
+      "greedy_reference": 6,
+      "greedy_bitmask": 6,
+      "optimum": 2,
+      "optimum_verified_by_dp": null,
+      "ratio": 3.0,
+      "H_r": 5.417460576841141,
+      "within_H_r": true
+    },
+    {
+      "k": 7,
+      "r": 254,
+      "greedy_reference": 7,
+      "greedy_bitmask": 7,
+      "optimum": 2,
+      "optimum_verified_by_dp": null,
+      "ratio": 3.5,
+      "H_r": 6.116517144189829,
+      "within_H_r": true
+    }
+  ],
+  "all_within_H_r": true
+}

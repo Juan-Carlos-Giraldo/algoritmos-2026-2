@@ -1,0 +1,190 @@
+{
+  "variante": "G3 V3: paralelo sin cruce (A->B, A->C, B->C, C->D), B = 4",
+  "entrada": "paralelo_sin_cruce_B4.json",
+  "origen_instancia": "construida por el equipo",
+  "aviso": "La guía fija el grafo, B = 4 y los resultados (heurística {B} con 35, óptimo {C} con 28), pero no publica tiempos ni costos. Esta instancia es una elección del equipo que reproduce esos resultados.",
+  "semilla": 20261206,
+  "tiempo": {
+    "heuristica": {
+      "repeticiones": 5,
+      "mediana_s": 7.090001599863172e-05,
+      "minimo_s": 5.500001134350896e-05,
+      "maximo_s": 0.00016690004849806428
+    },
+    "exacta": {
+      "repeticiones": 5,
+      "mediana_s": 6.180000491440296e-05,
+      "minimo_s": 5.329999839887023e-05,
+      "maximo_s": 0.00012849998893216252
+    }
+  },
+  "heuristica": {
+    "formato_entrada": "legado",
+    "metodo": "heuristico_ruta_critica",
+    "exacta": false,
+    "n": 4,
+    "m": 4,
+    "presupuesto_aceleracion": 4,
+    "costo_aceleracion": 1,
+    "presupuesto_restante": 3,
+    "etapas_aceleradas": [
+      "B"
+    ],
+    "duracion_base": 40,
+    "reduccion_ruta_critica": 5,
+    "duracion_ruta_critica": 35,
+    "ruta_critica": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "factible": true,
+    "traza": [
+      {
+        "paso": 1,
+        "ruta_critica": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "duracion_antes": 40,
+        "elegibles": [
+          {
+            "etapa": "B",
+            "reduccion": 5,
+            "costo": 1,
+            "razon": 5.0
+          },
+          {
+            "etapa": "C",
+            "reduccion": 12,
+            "costo": 4,
+            "razon": 3.0
+          }
+        ],
+        "elegida": "B",
+        "costo_acumulado": 1,
+        "duracion_despues": 35
+      }
+    ]
+  },
+  "exacta": {
+    "formato_entrada": "legado",
+    "metodo": "exacto_dag",
+    "exacta": true,
+    "n": 4,
+    "m": 4,
+    "presupuesto_aceleracion": 4,
+    "costo_aceleracion": 4,
+    "presupuesto_restante": 0,
+    "etapas_aceleradas": [
+      "C"
+    ],
+    "duracion_base": 40,
+    "reduccion_ruta_critica": 12,
+    "duracion_ruta_critica": 28,
+    "ruta_critica": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "factible": true
+  },
+  "cadena": {
+    "entrada": "entrada_G3_mochila_20_nodos_ejemplo.json",
+    "exacta_dag": {
+      "metodo": "exacto_cadena_mochila",
+      "etapas_aceleradas": [
+        "E02",
+        "E03",
+        "E04",
+        "E06",
+        "E08",
+        "E12"
+      ],
+      "reduccion_ruta_critica": 55,
+      "duracion_ruta_critica": 446
+    },
+    "mochila_etapa_1": {
+      "etapas_aceleradas": [
+        "E02",
+        "E03",
+        "E04",
+        "E06",
+        "E08",
+        "E12"
+      ],
+      "reduccion_maxima": 55,
+      "duracion_total": 446
+    }
+  },
+  "verificaciones": [
+    {
+      "control": "subconjunto de la heurística",
+      "obtenido": [
+        "B"
+      ],
+      "esperado": [
+        "B"
+      ],
+      "cumple": true
+    },
+    {
+      "control": "duración de la heurística",
+      "obtenido": 35,
+      "esperado": 35,
+      "cumple": true
+    },
+    {
+      "control": "subconjunto del óptimo",
+      "obtenido": [
+        "C"
+      ],
+      "esperado": [
+        "C"
+      ],
+      "cumple": true
+    },
+    {
+      "control": "duración del óptimo",
+      "obtenido": 28,
+      "esperado": 28,
+      "cumple": true
+    },
+    {
+      "control": "cadena: subconjunto = mochila",
+      "obtenido": [
+        "E02",
+        "E03",
+        "E04",
+        "E06",
+        "E08",
+        "E12"
+      ],
+      "esperado": [
+        "E02",
+        "E03",
+        "E04",
+        "E06",
+        "E08",
+        "E12"
+      ],
+      "cumple": true
+    },
+    {
+      "control": "cadena: reducción = mochila",
+      "obtenido": 55,
+      "esperado": 55,
+      "cumple": true
+    },
+    {
+      "control": "cadena: duración = mochila",
+      "obtenido": 446,
+      "esperado": 446,
+      "cumple": true
+    }
+  ]
+}

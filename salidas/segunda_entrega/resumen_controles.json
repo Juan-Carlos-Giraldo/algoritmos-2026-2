@@ -1,0 +1,35 @@
+{
+  "semilla": 20261206,
+  "controles": [
+    {
+      "archivo": "control_v1_auditoria_ponderada.json",
+      "variante": "G3 V1: auditoría ponderada por costo",
+      "cumple": true
+    },
+    {
+      "archivo": "control_v2_presupuesto_unico.json",
+      "variante": "G3 V2: un solo presupuesto B para auditar y acelerar",
+      "cumple": true
+    },
+    {
+      "archivo": "control_v3_paralelo_sin_cruce.json",
+      "variante": "G3 V3: paralelo sin cruce (A->B, A->C, B->C, C->D), B = 4",
+      "cumple": true
+    },
+    {
+      "archivo": "monitor_v1_auditoria_ponderada.json",
+      "variante": "Datos del monitor · G3 V1: auditoría ponderada (variante_1.json)",
+      "cumple": true
+    },
+    {
+      "archivo": "monitor_v2_presupuesto_unico.json",
+      "variante": "Datos del monitor · G3 V2: un solo presupuesto B (variante_2.json)",
+      "cumple": true
+    },
+    {
+      "archivo": "monitor_v3_paralelo_sin_cruce.json",
+      "variante": "Datos del monitor · G3 V3: paralelo sin cruce (variante_3.json)",
+      "cumple": true
+    }
+  ]
+}

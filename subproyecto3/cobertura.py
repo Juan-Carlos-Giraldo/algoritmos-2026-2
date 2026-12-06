@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from .models import Entrada
 
@@ -263,6 +263,8 @@ def voraz_cobertura(entrada: Entrada, ponderado: bool = False) -> dict:
     seleccionadas: List[_Candidata] = []
     grupos_usados = set()
     mascara_cubierta = 0
+    ids_riesgos = sorted(entrada.categorias)
+    traza: List[dict] = []
 
     while mascara_cubierta != mascara_objetivo:
         grupos_activos = [
@@ -310,10 +312,43 @@ def voraz_cobertura(entrada: Entrada, ponderado: bool = False) -> dict:
             raise CoberturaInvalidaError(
                 "La selección voraz no puede completar la cobertura con las variantes restantes"
             )
-        _, elegida = min(elegibles, key=lambda elemento: elemento[0])
+        elegibles.sort(key=lambda elemento: elemento[0])
+        _, elegida = elegibles[0]
+        cubierta_antes = mascara_cubierta
+        nuevos_elegida = elegida.mascara & ~cubierta_antes
         seleccionadas.append(elegida)
         grupos_usados.add(elegida.grupo)
         mascara_cubierta |= elegida.mascara
+        traza.append(
+            {
+                "paso": len(traza) + 1,
+                "elegida": elegida.id,
+                "costo": elegida.costo,
+                "riesgos_nuevos": _ids_riesgos(nuevos_elegida, ids_riesgos),
+                "razon_costo_por_riesgo_nuevo": (
+                    float(Fraction(elegida.costo or 0, nuevos_elegida.bit_count()))
+                    if ponderado
+                    else None
+                ),
+                "riesgos_cubiertos_acumulados": _ids_riesgos(
+                    mascara_cubierta, ids_riesgos
+                ),
+                "riesgos_pendientes": _ids_riesgos(
+                    mascara_objetivo & ~mascara_cubierta, ids_riesgos
+                ),
+                "costo_acumulado": sum(c.costo or 0 for c in seleccionadas),
+                "siguientes_mejores_candidatas": [
+                    {
+                        "candidata": alternativa.id,
+                        "riesgos_nuevos": (
+                            alternativa.mascara & ~cubierta_antes
+                        ).bit_count(),
+                        "costo": alternativa.costo,
+                    }
+                    for _, alternativa in elegibles[1:4]
+                ],
+            }
+        )
 
     resultado = _solucion_dict(
         seleccionadas,
@@ -327,7 +362,41 @@ def voraz_cobertura(entrada: Entrada, ponderado: bool = False) -> dict:
         else resultado["cantidad_variantes"]
     )
     resultado["tipo_objetivo"] = "costo" if ponderado else "cantidad"
+    resultado["traza"] = traza
     return resultado
+
+
+def _ids_riesgos(mascara: int, ids_riesgos: List[str]) -> List[str]:
+    return [riesgo for i, riesgo in enumerate(ids_riesgos) if mascara >> i & 1]
+
+
+def voraz_cobertura_referencia(
+    universo: Sequence[str],
+    conjuntos: Sequence[Sequence[str]],
+) -> List[int]:
+    """Voraz de libro sobre conjuntos explícitos (modelo del enunciado).
+
+    En cada ronda recorre las n candidatas y calcula ``|S_i - cubierto|``, que
+    cuesta O(|S_i|) = O(r); hay a lo sumo r rondas porque cada una cubre al
+    menos un riesgo nuevo. Luego T(n, r) = r * n * O(r) = O(n r^2). Devuelve los
+    índices elegidos. Existe para medir el análisis teórico sin la
+    aceleración por máscaras de bits de :func:`voraz_cobertura`.
+    """
+    sets = [set(conjunto) for conjunto in conjuntos]
+    por_cubrir = set(universo)
+    cubierto: set = set()
+    elegidas: List[int] = []
+    while por_cubrir - cubierto:
+        mejor, mejor_nuevos = -1, 0
+        for indice, conjunto in enumerate(sets):
+            nuevos = len(conjunto - cubierto)
+            if nuevos > mejor_nuevos:
+                mejor, mejor_nuevos = indice, nuevos
+        if mejor < 0:
+            raise CoberturaInvalidaError("El universo no puede cubrirse")
+        elegidas.append(mejor)
+        cubierto |= sets[mejor]
+    return elegidas
 
 
 def _mascara_union(candidatas: List[_Candidata]) -> int:
