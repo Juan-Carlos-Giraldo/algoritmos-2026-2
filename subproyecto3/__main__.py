@@ -4,10 +4,9 @@ import sys
 from pathlib import Path
 
 from .cargador_validador import EntradaInvalidaError, cargar_entrada
-from .cadena_dp import CadenaDP, brute_force_best
+from .cadena_dp import CadenaDP
 from .cobertura import (
     CoberturaInvalidaError,
-    LimiteFuerzaBrutaError,
     comparar_cobertura,
 )
 from .conjunto import (
@@ -21,8 +20,6 @@ from .conjunto import (
 )
 from .dag import (
     DagInvalidoError,
-    LimiteDagExactoError,
-    comparar_dag,
     resolver_dag_exacta,
     resolver_dag_heuristica,
 )
@@ -42,7 +39,6 @@ def _parse_args():
 
     cadena = subparsers.add_parser("cadena", help="Resuelve la Parte I")
     cadena.add_argument("entrada", help="Ruta al archivo JSON")
-    cadena.add_argument("--comparar-fuerza-bruta", action="store_true", help="Muestra la verificación por fuerza bruta")
     cadena.add_argument("--salida", help="Carpeta donde guardar la respuesta JSON")
 
     cobertura = subparsers.add_parser(
@@ -54,11 +50,6 @@ def _parse_args():
         "--ponderado",
         action="store_true",
         help="Minimiza el costo de auditoría en vez de la cantidad de variantes",
-    )
-    cobertura.add_argument(
-        "--fuerza-bruta",
-        action="store_true",
-        help="Usa fuerza bruta como solución exacta (máximo 20 candidatas)",
     )
     cobertura.add_argument("--salida", help="Carpeta donde guardar la respuesta JSON")
 
@@ -111,15 +102,9 @@ def _parse_args():
     dag.add_argument("entrada", help="Ruta al archivo JSON")
     dag.add_argument(
         "--metodo",
-        choices=("exacto", "heuristico", "comparar"),
-        default="comparar",
-        help="Método DAG (por defecto: comparar)",
-    )
-    dag.add_argument(
-        "--max-etapas",
-        type=int,
-        default=15,
-        help="Máximo de etapas para enumeración exacta (por defecto: 15)",
+        choices=("exacto", "heuristico"),
+        default="heuristico",
+        help="DP exacta para cadenas o heurística para DAG ramificados",
     )
     dag.add_argument("--salida", help="Carpeta donde guardar la respuesta JSON")
 
@@ -189,8 +174,6 @@ def _main():
             "fila_final": fila_final,
             "tabla_dp": tabla,
         }
-        if args.comparar_fuerza_bruta:
-            resultado["verificacion_fuerza_bruta"] = brute_force_best(entrada)
         if args.salida:
             carpeta_salida = Path(args.salida)
             carpeta_salida.mkdir(parents=True, exist_ok=True)
@@ -208,21 +191,16 @@ def _main():
             resultado = comparar_cobertura(
                 entrada,
                 ponderado=args.ponderado,
-                usar_fuerza_bruta=args.fuerza_bruta,
             )
-        except (
-            CoberturaInvalidaError,
-            LimiteFuerzaBrutaError,
-        ) as exc:
+        except CoberturaInvalidaError as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             raise SystemExit(1)
         if args.salida:
             carpeta_salida = Path(args.salida)
             carpeta_salida.mkdir(parents=True, exist_ok=True)
             tipo_objetivo = "ponderada" if args.ponderado else "no_ponderada"
-            tipo_exacta = "fuerza_bruta" if args.fuerza_bruta else "dp"
             archivo_salida = carpeta_salida / (
-                f"cobertura_{Path(args.entrada).stem}_{tipo_objetivo}_{tipo_exacta}.json"
+                f"cobertura_{Path(args.entrada).stem}_{tipo_objetivo}_dp.json"
             )
             archivo_salida.write_text(
                 json.dumps(resultado, ensure_ascii=False, indent=2) + "\n",
@@ -301,16 +279,10 @@ def _main():
     if args.comando == "dag":
         try:
             if args.metodo == "exacto":
-                resultado = resolver_dag_exacta(entrada, args.max_etapas)
-            elif args.metodo == "heuristico":
-                resultado = resolver_dag_heuristica(entrada)
+                resultado = resolver_dag_exacta(entrada)
             else:
-                resultado = comparar_dag(entrada, args.max_etapas)
-        except (
-            DagInvalidoError,
-            LimiteDagExactoError,
-            EntradaInvalidaError,
-        ) as exc:
+                resultado = resolver_dag_heuristica(entrada)
+        except (DagInvalidoError, EntradaInvalidaError) as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             raise SystemExit(1)
         if args.salida:

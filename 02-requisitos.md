@@ -33,8 +33,8 @@ anterior mientras los consumidores migran al formato G3.
 
 **RF-10 [E1]** El sistema calcula las etapas que maximizan
 `Σ d_i` sujeto a `Σ c_i ≤ presupuesto_aceleracion_B`.
-- Aceptación: la solución DP coincide con fuerza bruta en instancias pequeñas;
-  para la entrada G3 los costos no superan 72.
+- Aceptación: para instancias pequeñas la solución y su reconstrucción
+  satisfacen la recurrencia DP; para la entrada G3 los costos no superan 72.
 
 **RF-11 [E1]** El sistema reconstruye el conjunto acelerado y reporta la
 duración normal total menos la reducción lograda.
@@ -64,11 +64,8 @@ etapa.
 - Aceptación: cubre todas las categorías en a lo sumo `min(g, r)` pasos, donde
   `g` es el número de grupos de exclusividad.
 
-**RF-22 [E2]** El sistema calcula cobertura exacta por fuerza bruta en
-instancias pequeñas y ofrece DP exacta por máscaras para el caso G3.
-- Aceptación: la fuerza bruta rechaza entradas por encima del límite de 20
-candidatas; la DP exacta cubre los riesgos con a lo sumo una variante por
-etapa.
+**RF-22 [E2]** El sistema calcula cobertura exacta por DP de máscaras.
+- Aceptación: la DP cubre los riesgos con a lo sumo una variante por etapa.
 
 **RF-23 [E2]** El sistema compara el voraz no ponderado con el óptimo y reporta
 su razón de aproximación y el valor `H(d)`.
@@ -107,9 +104,9 @@ solución voraz inicial. Una semilla fija reproduce el recocido.
 **RF-33 [E3]** Para flujos DAG generales, el sistema calcula la duración como
 ruta más larga en orden topológico.
 
-**RF-34 [E3]** Para el DAG, el sistema ofrece enumeración exacta de
-aceleraciones con un límite predeterminado de 15 etapas y una heurística de
-razón reducción/costo sobre la ruta crítica.
+**RF-34 [E3]** Para flujos DAG, el sistema ofrece una heurística de razón
+reducción/costo sobre la ruta crítica; para cadenas, ofrece la mochila exacta
+por DP.
 
 **RF-35 [E3]** El sistema genera tablas comparativas de calidad, costo y tiempo
 de ejecución para los métodos conjuntos y DAG.

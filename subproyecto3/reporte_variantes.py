@@ -31,8 +31,8 @@ from .cargador_validador import EntradaInvalidaError, validar_cadena_entrada
 from .cobertura import CoberturaInvalidaError
 from .dag import (
     DagInvalidoError,
-    LimiteDagExactoError,
     duracion_ruta_critica,
+    es_cadena,
     resolver_dag_exacta,
     resolver_dag_heuristica,
 )
@@ -134,20 +134,18 @@ def decidir_secciones(entrada: Entrada, perfil: Optional[dict]) -> Tuple[List[st
 
 
 # --------------------------------------------------------------- cálculo
-def _calcular_dag(entrada: Entrada, max_etapas: int = 15) -> dict:
+def _calcular_dag(entrada: Entrada) -> dict:
     try:
         base = duracion_ruta_critica(entrada)
         heuristico = resolver_dag_heuristica(entrada)
     except DagInvalidoError as exc:
         return {"error": str(exc)}
-    exacto = None
-    aviso = None
-    try:
-        exacto = resolver_dag_exacta(entrada, max_etapas)
-    except LimiteDagExactoError as exc:
-        aviso = str(exc)
-    except DagInvalidoError as exc:
-        return {"error": str(exc)}
+    exacto = resolver_dag_exacta(entrada) if es_cadena(entrada) else None
+    aviso = (
+        None
+        if exacto is not None
+        else "La DP exacta solo está disponible para flujos en cadena"
+    )
     perdida = None
     if exacto is not None:
         perdida = exacto["reduccion_ruta_critica"] - heuristico["reduccion_ruta_critica"]
@@ -414,8 +412,7 @@ def render_dag(resultado: dict) -> str:
 
     if exacto is None:
         lectura = _aviso(
-            f"{resultado['aviso_exacto']}. Se muestra solo la heurística; "
-            "con --max-etapas más alto el exacto enumera hasta 2^n subconjuntos."
+            f"{resultado['aviso_exacto']}; se muestra solo la heurística."
         )
     else:
         perdida = resultado["perdida_heuristica"]

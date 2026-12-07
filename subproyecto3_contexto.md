@@ -126,8 +126,6 @@ En cobertura ponderada se escoge la menor razón entre costo y cantidad de
 riesgos nuevos cubiertos. La DP exacta por máscaras procesa un grupo por etapa y conserva el mejor costo
 o cantidad para cada máscara. Su tiempo es \(O(2^r m)\) y su espacio
 \(O(2^r)\), donde \(r\) es el número de riesgos y \(m\) el de candidatas.
-También se incluye fuerza bruta con límite de 20 candidatas para pruebas
-pequeñas.
 
 La garantía clásica \(H(d)\) de Set Cover (Johnson, 1974; Chvátal, 1979)
 presupone que las candidatas se pueden escoger independientemente. La
@@ -176,12 +174,10 @@ ruta más larga se obtiene en orden topológico en \(O(n+m)\). La selección de
 aceleraciones cambia qué camino es crítico, por lo que la DP de Mochila de la
 Parte I no resuelve directamente esa variante.
 
-- Enumeración exacta de subconjuntos: \(O(2^n(n+m))\), límite por defecto de
-  15 etapas. En una cadena se usa la mochila \(O(nB)\) sin límite.
+- DP exacta de mochila \(O(nB)\) para flujos en cadena. En DAG ramificados se
+  usa la heurística, sin enumeración de subconjuntos.
 - Heurística: recalcular la ruta crítica y acelerar una etapa elegible de esa
   ruta según su razón reducción/costo, en \(O(n(n+m))\).
-- Se comparan ambos métodos y se conserva un contraejemplo donde la heurística
-  no es óptima.
 
 El compromiso discreto tiempo-costo con precedencias generales es fuertemente
 NP-difícil; la DP pseudo-polinomial de la cadena no elimina esa dificultad.
@@ -194,7 +190,8 @@ La atribución teórica indicada en el planteamiento es De et al. (1997).
 - Cargar G3 y validar sus parámetros, etapas, riesgos y flujo lineal.
 - Resolver la mochila 0/1 usando exclusivamente `presupuesto_aceleracion_B`.
 - Reconstruir aceleraciones, duración final y tabla DP.
-- Comparar con fuerza bruta en instancias pequeñas.
+- Verificar soluciones DP con resultados pequeños conocidos y propiedades de
+  factibilidad.
 
 ### Etapa 2: cobertura de auditoría
 
@@ -213,7 +210,7 @@ La implementación y los resultados de esta etapa se detallan en `ETAPA-2.md`.
 
 - Implementar DP exacta conjunta, voraz más DP, búsqueda local y recocido.
 - Comparar calidad, costo y tiempo con tabla JSON exportable.
-- Implementar cálculo de ruta crítica, enumeración exacta y heurística para DAG.
+- Implementar cálculo de ruta crítica, DP exacta para cadenas y heurística para DAG.
 - Resultado G3 exacto: costo auditoría 24, aceleración 76, presupuesto total
   100, reducción 58 y duración 443.
 - Resultado del voraz, mejora local y recocido: costo auditoría 26,

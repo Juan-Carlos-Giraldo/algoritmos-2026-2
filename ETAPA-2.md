@@ -25,16 +25,14 @@ integración pertenece a la Etapa 3.
     cobertura;
   - DP exacta por máscaras, permitiendo omitir una etapa o elegir una sola de
     sus variantes;
-  - fuerza bruta de hasta 20 candidatas como oráculo para instancias pequeñas;
   - comparación de los resultados, la razón voraz/óptimo y `H(d)`.
-- Se añadió el comando `cobertura`, opciones ponderada y fuerza bruta, e
-  instalación opcional de la respuesta en JSON, con nombres distintos por
-  objetivo y método exacto.
+- Se añadió el comando `cobertura`, la opción ponderada y la exportación de la
+  respuesta DP/voraz en JSON.
 - Se amplió el informe HTML con ambas coberturas, comparación DP/voraz y
   reconstrucción de variantes; `generar-informe` crea el mismo reporte para una
   entrada G3 específica.
-- Se agregaron pruebas unitarias e integración de exclusividad, exactitud,
-  límite del oráculo y exportación CLI.
+- Se agregaron pruebas unitarias e integración de exclusividad, DP exacta,
+  voraces y exportación CLI.
 - Se actualizaron los documentos de requisitos, diseño, tareas, pruebas,
   contexto, entrada y uso en README.
 
@@ -78,17 +76,12 @@ no ponderado o el costo de auditoría para el ponderado. El estado inicial es
 \(DP_0[0]=0\); la respuesta es el estado de máscara completa. Como cada grupo
 se procesa una sola vez, nunca se seleccionan dos variantes de la misma etapa.
 
-La fuerza bruta enumera todos los subconjuntos, descarta los que violan
-exclusividad y elige el de menor objetivo. Está limitada a 20 candidatas; por
-eso no se ejecuta ingenuamente sobre las 35 opciones de G3.
-
 ## Análisis de eficiencia
 
 Sean \(r\) el número de riesgos, \(m\) el número de candidatas, \(g\) el número
 de grupos y \(q_i\) la cantidad de opciones del grupo \(i\):
 
 - **DP exacta:** \(O(2^r \sum_i q_i)=O(2^r m)\) tiempo y \(O(2^r)\) espacio.
-- **Fuerza bruta:** \(O(m2^m)\) tiempo y \(O(m)\) espacio auxiliar.
 - **Voraz:** como cada selección añade al menos un riesgo, realiza a lo sumo
   \(\min(g,r)\) selecciones. Al revisar candidatas y factibilidad por grupos,
   su cota es \(O(\min(g,r)(m+g)r)\), usando conjuntos/máscaras de hasta \(r\)
@@ -165,9 +158,8 @@ py -3 -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json --ponde
 py -3 -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json --ponderado --salida salidas
 ```
 
-La entrada declara 12 riesgos, 20 etapas y 35 candidatas. La DP exacta se
-ejecutó por máscaras; la fuerza bruta devuelve el error de límite por superar
-las 20 candidatas.
+La entrada declara 12 riesgos, 20 etapas y 35 candidatas. La solución exacta
+se obtiene con DP por máscaras.
 
 | Método | Variantes seleccionadas | Objetivo | Razón vs. óptimo | H(4) |
 |---|---|---:|---:|---:|
@@ -183,9 +175,8 @@ G3.
 
 ## Pruebas y documentación
 
-`tests/test_stage2.py` comprueba la coincidencia entre DP y fuerza bruta en una
-instancia pequeña, la exclusividad, la cobertura completa, la comparación de
-ambos voraces, el rechazo por límite en G3 y la salida JSON del CLI.
+`tests/test_stage2.py` comprueba la DP, la exclusividad, la cobertura completa,
+la comparación de ambos voraces y la salida JSON del CLI.
 
 Ejecutar todas las pruebas:
 

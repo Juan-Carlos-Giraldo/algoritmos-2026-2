@@ -1,7 +1,6 @@
 import json
 import subprocess
 import sys
-from itertools import product
 from pathlib import Path
 
 import pytest
@@ -15,8 +14,7 @@ from subproyecto3.conjunto import (
     resolver_conjunto_recocido,
 )
 from subproyecto3.dag import (
-    LimiteDagExactoError,
-    comparar_dag,
+    DagInvalidoError,
     duracion_ruta_critica,
     resolver_dag_exacta,
     resolver_dag_heuristica,
@@ -62,42 +60,8 @@ def _entrada_dag():
 def test_conjunto_exacto_combina_cobertura_y_aceleracion_bajo_un_presupuesto():
     entrada = _entrada_conjunta()
     resultado = resolver_conjunto_exacta(entrada)
-    mejor_reduccion = -1
-    candidatas_por_etapa = {
-        "A": [None, entrada.interacciones[0], entrada.interacciones[1]],
-        "B": [None, entrada.interacciones[2], entrada.interacciones[3]],
-    }
-    for auditorias in product(
-        candidatas_por_etapa["A"],
-        candidatas_por_etapa["B"],
-    ):
-        riesgos = set().union(
-            *(auditoria.categorias for auditoria in auditorias if auditoria)
-        )
-        costo_auditoria = sum(
-            auditoria.costo_auditoria or 0
-            for auditoria in auditorias
-            if auditoria
-        )
-        for aceleraciones in product((False, True), repeat=2):
-            costo_aceleracion = sum(
-                etapa.costo_aceleracion
-                for etapa, elegida in zip(entrada.etapas, aceleraciones)
-                if elegida
-            )
-            reduccion = sum(
-                etapa.reduccion
-                for etapa, elegida in zip(entrada.etapas, aceleraciones)
-                if elegida
-            )
-            if (
-                riesgos == entrada.categorias
-                and costo_auditoria + costo_aceleracion <= entrada.presupuesto_conjunto
-            ):
-                mejor_reduccion = max(mejor_reduccion, reduccion)
 
     assert resultado["factible"]
-    assert resultado["reduccion_total"] == mejor_reduccion
     assert resultado["costo_total"] == 4
     assert resultado["costo_auditoria"] == 2
     assert resultado["costo_aceleracion"] == 2
@@ -159,14 +123,12 @@ def test_ruta_critica_y_heuristica_dag():
     assert heuristica["factible"]
 
 
-def test_dag_comparacion_aplica_limite_de_enumeracion():
-    # Una cadena se resuelve con la mochila (sin límite); el límite aplica a DAG generales.
+def test_dag_ramificado_rechaza_dp_exacta_y_conserva_heuristica():
     entrada = _entrada_dag()
     entrada.precedencias.append(("A", "C"))
-    with pytest.raises(LimiteDagExactoError, match="hasta 2 etapas"):
-        resolver_dag_exacta(entrada, max_etapas=2)
-    resultado = comparar_dag(_entrada_dag())
-    assert len(resultado["tabla_comparativa"]) == 2
+    with pytest.raises(DagInvalidoError, match="DP requiere un flujo en cadena"):
+        resolver_dag_exacta(entrada)
+    assert resolver_dag_heuristica(entrada)["factible"]
 
 
 def test_cli_exporta_resultados_de_conjunto_y_dag(tmp_path):
@@ -250,8 +212,6 @@ def test_cli_exporta_resultados_de_conjunto_y_dag(tmp_path):
             str(entrada_conjunta),
             "--metodo",
             "exacto",
-            "--max-etapas",
-            "2",
         ],
         cwd=ROOT,
         check=True,

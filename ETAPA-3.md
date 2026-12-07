@@ -85,12 +85,8 @@ orden topológico y se propaga, para cada nodo, la mayor duración acumulada y
 su camino antecesor. El cálculo cuesta \(O(n+m)\), donde \(n\) es el número de
 etapas y \(m\) el número de aristas.
 
-- **Exacto:** enumera todas las selecciones de aceleraciones factibles,
-  recalcula la ruta crítica y elige la duración mínima; los empates se
-  resuelven por menor costo y luego por IDs. Complejidad
-  \(O(2^n(n+m))\), límite por defecto de 15 etapas configurable con
-  `--max-etapas`. Si el flujo es una cadena, el exacto es la Mochila 0/1 de la
-  Etapa 1 (\(O(nB)\), sin límite de etapas).
+- **DP exacta:** solo para flujos en cadena, donde la aceleración equivale a
+  Mochila 0/1 (\(O(nB)\)). Para DAG ramificados no se ofrece búsqueda exacta.
 - **Heurístico:** en cada iteración recalcula la ruta crítica actual y elige
   una etapa aún no acelerada sobre ella que quepa en el presupuesto y tenga
   reducción positiva máxima por costo. Desempate (segunda entrega): mayor
@@ -132,11 +128,14 @@ que `--metodo comparar` resuelve el exacto con la mochila:
 
 ```powershell
 py -3 -m subproyecto3 dag entrada_G3_mochila_20_nodos_ejemplo.json --metodo heuristico --salida salidas
-py -3 -m subproyecto3 dag mi_entrada_dag.json --metodo comparar --max-etapas 15 --salida salidas
+py -3 -m subproyecto3 dag entrada_G3_mochila_20_nodos_ejemplo.json --metodo exacto --salida salidas
+py -3 -m subproyecto3 dag mi_entrada_dag.json --salida salidas
 ```
 
-Si `python` no está disponible en Windows, `py -3` invoca el lanzador de
-Python. Las salidas se guardan en la carpeta indicada como archivos JSON.
+El modo exacto requiere una cadena. Para DAG ramificados se ejecuta la
+heurística, que es también el método predeterminado. Si `python` no está
+disponible en Windows, `py -3` invoca el lanzador de Python.
+Las salidas se guardan en la carpeta indicada como archivos JSON.
 
 ## Resultados de la entrada G3
 
@@ -171,11 +170,10 @@ rendimiento. La prueba de DAG pequeña verifica el contraejemplo anterior.
 
 ## Pruebas y documentación actualizada
 
-`tests/test_stage3.py` cubre la optimalidad conjunta frente a enumeración
-exhaustiva en una entrada pequeña, falta de solución bajo presupuesto,
-factibilidad y reproducibilidad de las heurísticas, comparación, ruta crítica,
-caso no óptimo, límite del exacto DAG y exportación CLI. También se prueba el
-rechazo de ciclos al cargar G3.
+`tests/test_stage3.py` cubre la DP conjunta, falta de solución bajo presupuesto,
+factibilidad y reproducibilidad de las heurísticas, ruta crítica, rechazo de
+DP exacta para DAG ramificados y exportación CLI. También se prueba el rechazo
+de ciclos al cargar G3.
 
 Ejecutar toda la suite desde la raíz:
 

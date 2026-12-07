@@ -15,7 +15,7 @@ dónde cambiar cada cosa.
 |---|---|---|
 | V1 | Auditoría ponderada por costo, con traza de cada elección y cota \(H(d)\) | `cobertura --ponderado` |
 | V2 | Un solo presupuesto \(B\) para auditar y acelerar, leyendo la última fila de la DP | `presupuesto-unico` |
-| V3 | Flujo paralelo sin cruce (DAG): ruta crítica, heurística y óptimo | `dag` |
+| V3 | Flujo paralelo sin cruce (DAG): ruta crítica y heurística; DP exacta para cadenas | `dag` |
 | Informe HTML | Las tres variantes en una página legible, con sus trazas | `generar-informe` |
 
 No se implementa la variante del grafo con ramas cruzadas: es exclusiva de los grupos
@@ -57,17 +57,17 @@ instancias sintéticas de la validación experimental.
 |---|---|---|
 | `subproyecto3/cobertura.py` | modificado | Modo `ponderado` (exacto por máscaras y voraz costo/riesgos nuevos), **traza** de cada elección, cota \(H(d)\), `voraz_cobertura_referencia` (voraz de libro sobre conjuntos explícitos). |
 | `subproyecto3/presupuesto_unico.py` | **nuevo** | V2: cobertura de costo mínimo + mochila con el resto, leyendo la última fila de la DP. |
-| `subproyecto3/dag.py` | modificado | V3: ruta crítica en \(O(n+m_e)\), heurística con desempate fijo, exacto (enumeración o mochila si es cadena), comparación. |
+| `subproyecto3/dag.py` | modificado | V3: ruta crítica en \(O(n+m_e)\), heurística con desempate fijo y DP exacta para cadenas. |
 | `subproyecto3/cargador_validador.py` | modificado | Un solo presupuesto por archivo, `costo_auditoria` por etapa, errores de lectura sin traceback. |
 | `subproyecto3/__main__.py` | modificado | Comandos `presupuesto-unico` y `dag`; opción `--ponderado`; errores de entrada sin traceback. |
 | `subproyecto3/__init__.py` | modificado | Exporta la API nueva. |
 | `subproyecto3/reporte_variantes.py` | **nuevo** | Informe HTML de la segunda entrega: decide qué secciones aplican a cada archivo y dibuja la traza de V1, V2 y V3. |
 | `subproyecto3/demo.py` | modificado | `generar-informe` y `generar-ejemplos` arman la tarjeta con las secciones de `reporte_variantes.py`; la DP de la Etapa 1 solo se dibuja si aplica. |
-| `controles_segunda_entrega.py` | **nuevo** | Controles de V1, V2 y V3 con oráculos independientes; JSON de evidencia. |
-| `medir_complejidad.py` | modificado | Series nuevas (V1, V2, ruta crítica, heurística y exacto DAG, voraz de libro) contra \(T(n)\). |
+| `controles_segunda_entrega.py` | **nuevo** | Controles de V1, V2 y V3 con resultados esperados, factibilidad y trazas; JSON de evidencia. |
+| `medir_complejidad.py` | modificado | Series nuevas (V1, V2, ruta crítica, heurística y voraz de libro) contra \(T(n)\). |
 | `casos_control/paralelo_sin_cruce_B4.json` | **nuevo** | Control de V3 con \(B=4\). |
 | `data-segunda-entrega/g3/` | **nuevo** | Datos de prueba del monitor para G3 (`variante_1/2/3.json`; `variante_4.json` es de tres integrantes y no se usa). |
-| `tests/test_stage4.py` | **nuevo** | 265 pruebas de la segunda entrega. |
+| `tests/test_stage4.py` | **actualizado** | Pruebas de DP, voraces, heurísticas y el caso DAG de 50 etapas. |
 | `salidas/segunda_entrega/` | **nuevo** | Evidencia de los controles. |
 | `salidas/informes_monitor/` | **nuevo** | Informe HTML y JSON de `variante_1/2/3.json`. |
 | `salidas/validacion_experimental/` | regenerado | CSV, JSON y gráficas de la medición. |
@@ -168,8 +168,8 @@ mochila, `ultima_fila_dp[6] = 7` (acelerar E1 y E2) y la pérdida del voraz es 0
 | `variante_2.json` | V2, cadena de 10 etapas, 6 riesgos | conjunto = 30 | `presupuesto-unico` |
 | `variante_3.json` | V3, tres ramas que se juntan en `E10` | aceleración = 20 | `dag` |
 
-Los archivos no traen el resultado esperado; los controles de la sección 6 los contrastan
-con un oráculo de fuerza bruta que solo lee el JSON.
+Los archivos no traen el resultado esperado; los controles de la sección 6 verifican
+valores de referencia, factibilidad y trazas.
 
 ---
 
@@ -183,9 +183,9 @@ de comandos están mal escritos (los emite `argparse`).
 | Comando | Opciones | Archivo con `--salida DIR` |
 |---|---|---|
 | `validar` | — | (no guarda) |
-| `cobertura` | `--ponderado`, `--fuerza-bruta` (máx. 20 candidatas) | `cobertura_<entrada>_<ponderada\|no_ponderada>_<dp\|fuerza_bruta>.json` |
+| `cobertura` | `--ponderado` | `cobertura_<entrada>_<ponderada\|no_ponderada>_dp.json` |
 | `presupuesto-unico` | `--presupuesto B` (por defecto, el conjunto del archivo) | `presupuesto_unico_<entrada>.json` |
-| `dag` | `--metodo exacto\|heuristico\|comparar` (por defecto `comparar`), `--max-etapas N` (por defecto 15) | `dag_<entrada>_<metodo>.json` |
+| `dag` | `--metodo exacto\|heuristico` (por defecto `heuristico`); `exacto` solo para cadenas | `dag_<entrada>_<metodo>.json` |
 | `generar-informe` | `--salida DIR` (por defecto `salidas`) | `informe.html` y `resultado_<entrada>.json` (siempre se guardan en `DIR`) |
 
 `<entrada>` es el nombre del archivo sin extensión. Con `--salida` la respuesta incluye
@@ -194,7 +194,7 @@ además el campo `archivo_guardado`. Todas las respuestas son JSON en UTF-8 por 
 ```bash
 python -m subproyecto3 cobertura data-segunda-entrega/g3/variante_1.json --ponderado
 python -m subproyecto3 presupuesto-unico data-segunda-entrega/g3/variante_2.json
-python -m subproyecto3 dag data-segunda-entrega/g3/variante_3.json --metodo comparar
+python -m subproyecto3 dag data-segunda-entrega/g3/variante_3.json
 python -m subproyecto3 dag casos_control/paralelo_sin_cruce_B4.json --salida salidas
 python -m subproyecto3 generar-informe data-segunda-entrega/g3/variante_2.json --salida salidas/informes_monitor/variante_2
 ```
@@ -255,14 +255,14 @@ Con `variante_2.json`: \(C^*=7\), \(C_v=10\), `F[23]=31` frente a `F[20]=27`: p�
 
 ### 5.3 `dag` (V3)
 
-`--metodo comparar` devuelve `{"resultados": {"exacto": …, "heuristico": …}, "tabla_comparativa": […]}`;
-con `exacto` o `heuristico` devuelve directamente el objeto del método. Campos de cada
-resultado:
+El método predeterminado es `heuristico` y devuelve el resultado con su traza.
+`exacto` solo está disponible para cadenas y usa mochila 0/1 por DP; en DAG
+ramificados se debe usar la heurística.
 
 | Campo | Significado |
 |---|---|
-| `metodo` | `exacto_dag` (enumeración), `exacto_cadena_mochila` (flujo en cadena) o `heuristico_ruta_critica`. |
-| `exacta` | `true` solo en los exactos. |
+| `metodo` | `exacto_cadena_mochila` o `heuristico_ruta_critica`. |
+| `exacta` | `true` para la DP de cadenas; `false` para la heurística. |
 | `n`, `m` | Etapas y aristas. |
 | `presupuesto_aceleracion`, `costo_aceleracion`, `presupuesto_restante` | Presupuesto y gasto. |
 | `etapas_aceleradas` | Etapas elegidas, ordenadas por identificador. |
@@ -271,15 +271,14 @@ resultado:
 | `factible` | `costo_aceleracion <= presupuesto_aceleracion`. |
 | `coincide_con_mochila_etapa1` | Solo en `exacto_cadena_mochila`: la reducción coincide con la mochila de la primera entrega. |
 | `traza` | Solo en la heurística: por paso, `ruta_critica`, `duracion_antes`, `elegibles` (con `reduccion`, `costo`, `razon`), `elegida`, `costo_acumulado`, `duracion_despues`. |
-| `tabla_comparativa` | Por método: duración, reducción, costo y `tiempo_segundos`. |
 
 **Desempate de la heurística** (`_clave_desempate` en `dag.py`): mayor \(d_i/c_i\); si
 empatan, mayor \(d_i\); luego menor índice (posición en `etapas`). Una etapa con
 \(c_i=0\) se considera de razón infinita y va primero. La heurística solo considera
 etapas de la ruta crítica actual.
 
-Con `variante_3.json` (\(B=20\)): duración base 69; exacto `{E01, E02, E07, E10}` con
-costo 19 y duración 48; heurística `{E02, E03, E06, E07}` con costo 17 y duración 57.
+Con `variante_3.json` (\(B=20\)): duración base 69; la heurística selecciona
+`{E02, E03, E06, E07}`, cuesta 17 y obtiene duración 57.
 
 ### 5.4 `generar-informe` (informe HTML)
 
@@ -292,7 +291,7 @@ ninguna se muestran todas las que sus datos permitan calcular.
 | Aceleración de la cadena (Etapa 1) | Sin variante; flujo en cadena; `presupuesto_aceleracion_B` declarado y mayor que 0 | Mochila 0/1, decisiones y tabla DP completa. |
 | Cobertura de riesgos (V1) | `auditoria_ponderada`, `presupuesto_conjunto` o sin variante | Exacto frente a voraz (ponderado y no), razón y \(H(d)\), camino de la solución por DP y la **traza del voraz** (elegida, costo, riesgos nuevos, costo/nuevos, pendientes, siguientes mejores). |
 | Un solo presupuesto B (V2) | `presupuesto_conjunto` o sin variante; cadena; presupuesto conjunto declarado | \(C^*\), \(C_v\), `F[B-C*]` y `F[B-Cv]` con la **última fila de la DP** resaltada, duración y etapas de cada lectura y pérdida. |
-| Flujo paralelo sin cruce (V3) | `paralelo_sin_cruce` o sin variante, con `presupuesto_aceleracion_B` declarado (y mayor que 0 si no hay variante) | Ruta crítica base, exacto frente a heurística, pérdida de la heurística y su **traza**. |
+| Flujo paralelo sin cruce (V3) | `paralelo_sin_cruce` o sin variante, con `presupuesto_aceleracion_B` declarado (y mayor que 0 si no hay variante) | Ruta crítica base, heurística y su **traza**; DP exacta solo si es cadena. |
 
 Reglas que conviene conocer:
 
@@ -300,8 +299,8 @@ Reglas que conviene conocer:
   no aplican a este archivo»). No se muestran cifras de una lectura que el archivo no pidió:
   con `variante_2.json` el presupuesto de aceleración figura como «No declarado» y no se
   presenta \(B\) completo como presupuesto de aceleración.
-- Si V2 no se puede calcular (por ejemplo \(B < C^*\)) o el exacto de V3 supera `max_etapas`
-  (15), la sección lo dice y el resto del informe se genera igual.
+- Si V2 no se puede calcular (por ejemplo \(B < C^*\)), o V3 es ramificado y
+  no admite la DP exacta de cadenas, el informe lo indica y continúa.
 - `resultado_<entrada>.json` guarda lo mismo que el HTML. Además de los campos de la
   primera entrega trae `variante_monitor`, `secciones`, `omitidas`, `presupuesto_unico`
   (mismo contrato que la sección 5.2) y `dag` (`base`, `heuristico`, `exacto`,
@@ -319,7 +318,7 @@ Se importa desde `subproyecto3` (lista completa en `__all__`):
 from subproyecto3 import (
     cargar_entrada, voraz_cobertura, resolver_cobertura_exacta, comparar_cobertura,
     resolver_presupuesto_unico,
-    duracion_ruta_critica, resolver_dag_exacta, resolver_dag_heuristica, comparar_dag,
+    duracion_ruta_critica, resolver_dag_exacta, resolver_dag_heuristica,
 )
 entrada = cargar_entrada("data-segunda-entrega/g3/variante_2.json")
 resultado = resolver_presupuesto_unico(entrada)          # o (entrada, 40)
@@ -331,12 +330,11 @@ resultado = resolver_presupuesto_unico(entrada)          # o (entrada, 40)
 | `resolver_cobertura_exacta(entrada, ponderado=False)` | `Entrada` | `dict` de la solución exacta | `CoberturaInvalidaError` |
 | `voraz_cobertura(entrada, ponderado=False)` | `Entrada` | `dict` con `traza` | `CoberturaInvalidaError` |
 | `voraz_cobertura_referencia(universo, conjuntos)` | Listas de ids | Índices elegidos (voraz de libro, \(\Theta(nr^2)\)) | — |
-| `comparar_cobertura(entrada, ponderado, usar_fuerza_bruta)` | `Entrada` | `dict` del comando `cobertura` | `CoberturaInvalidaError`, `LimiteFuerzaBrutaError` |
+| `comparar_cobertura(entrada, ponderado=False)` | `Entrada` | DP exacta y voraz con métricas | `CoberturaInvalidaError` |
 | `resolver_presupuesto_unico(entrada, presupuesto=None)` | `Entrada` G3 en cadena | `dict` de la sección 5.2 | `PresupuestoUnicoInvalidoError`, `EntradaInvalidaError` |
 | `duracion_ruta_critica(entrada, etapas_aceleradas=())` | `Entrada`, ids | `{"duracion_ruta_critica", "ruta_critica"}` | `DagInvalidoError` |
-| `resolver_dag_exacta(entrada, max_etapas=15)` | `Entrada` | `dict` de la sección 5.3 | `DagInvalidoError`, `LimiteDagExactoError` |
+| `resolver_dag_exacta(entrada)` | `Entrada` en cadena | Mochila 0/1 por DP | `DagInvalidoError` en DAG ramificado |
 | `resolver_dag_heuristica(entrada)` | `Entrada` | `dict` con `traza` | `DagInvalidoError` |
-| `comparar_dag(entrada, max_etapas=15)` | `Entrada` | `{"resultados", "tabla_comparativa"}` | los anteriores |
 | `es_cadena(entrada)` | `Entrada` | `bool` | — |
 | `reporte_variantes.decidir_secciones(entrada, perfil)` | `Entrada`, `{"variante", "declara_aceleracion"}` | `(secciones, omitidas)` | — |
 | `reporte_variantes.calcular_extras(entrada, secciones)` | `Entrada`, secciones | `dict` con `presupuesto_unico` y `dag` | captura los errores y los guarda como `{"error": ...}` |
@@ -359,8 +357,7 @@ en el informe, secciones 3.3, 4.3 y 5.
 | `resolver_presupuesto_unico` | \(O(2^r m)+O(\min(g,r)(m+g)r)+O(nB)+O(n)\) |
 | `duracion_ruta_critica` | Evaluación \(O(n+m_e)\); prepara el grafo en cada llamada (\(O(n+m_e\log m_e)\)). Las heurísticas lo preparan una vez. |
 | `resolver_dag_heuristica` | \(O(n(n+m_e)+n^2\log n)\) |
-| `resolver_dag_exacta` (DAG general) | \(O(2^n(n+m_e+n\log n))\), limitado a `max_etapas` (15) |
-| `resolver_dag_exacta` (cadena) | \(O(nB)\) (mochila 0/1) |
+| `resolver_dag_exacta` (cadena) | \(O(nB)\) (mochila 0/1); no admite DAG ramificados |
 
 ---
 
@@ -375,8 +372,7 @@ en el informe, secciones 3.3, 4.3 y 5.
 | `ERROR: flujo: para la DP de cadena, las aristas deben enlazar etapas consecutivas…` y `Pista: … 'dag'` | `cadena` o `presupuesto-unico` sobre un flujo ramificado. | Usar el comando `dag`. |
 | `ERROR: La entrada no declara presupuesto_conjunto_aceleracion_y_auditoria; indica B con --presupuesto` | `presupuesto-unico` sobre un archivo de V1 o V3. | Pasar `--presupuesto B`. |
 | `ERROR: La cobertura de costo mínimo (7) excede B = 3` | \(B\) no alcanza ni para auditar. | Subir \(B\). |
-| `ERROR: La enumeración exacta admite hasta 15 etapas; la entrada tiene N` | DAG general demasiado grande para el exacto. | Usar `--metodo heuristico` o subir `--max-etapas` (el tiempo crece como \(2^n\)). |
-| `ERROR: La fuerza bruta admite hasta 20 candidatas; …` | `--fuerza-bruta` con más de 20 candidatas. | Quitar la opción: la DP exacta no tiene ese límite. |
+| `ERROR: La solución exacta por DP requiere un flujo en cadena…` | Se solicitó exacto para un DAG ramificado. | Usar el método heurístico, predeterminado para DAG. |
 
 ---
 
@@ -389,29 +385,25 @@ python controles_segunda_entrega.py [--salida salidas/segunda_entrega] [--repeti
 ```
 
 Ejecuta, sin editar la lógica del paquete, seis controles y termina con código 1 si
-alguno falla. Los tres primeros comprueban cifras y coherencia con la mochila de la
-primera entrega; los tres sobre los datos del monitor recalculan el resultado con código
-que **no** importa `subproyecto3` (fuerza bruta sobre subconjuntos, mochila
-independiente, enumeración de rutas) y lo comparan.
+alguno falla. Verifica cifras documentadas, factibilidad, resultados de DP y trazas.
 
 | Control | Qué verifica |
 |---|---|
 | V1, entrada G3 de 20 etapas | Costo mínimo 24 (DP) y costo del voraz 26; un paso de traza por variante elegida; la traza termina sin riesgos pendientes. |
 | V2, entrada G3 de 20 etapas, \(B=100\) | \(C^*=24\), \(C_v=26\); `F[B-C*]=58` y `F[B-Cv]=56`; pérdida 2. |
-| V3, `casos_control/paralelo_sin_cruce_B4.json` | Heurística `{B}` con duración 35; óptimo `{C}` con 28; sobre la cadena de 20 etapas el exacto coincide con la mochila (reducción 55, duración 446). |
-| Monitor V1 (`variante_1.json`) | Costo mínimo 13 contra fuerza bruta; el voraz repite su traza, cubre todo, cuesta ≥ óptimo, ≤ \(H(d)\cdot\)óptimo y su costo es alcanzable con algún desempate. |
-| Monitor V2 (`variante_2.json`) | \(C^*=7\) contra fuerza bruta; última fila de la DP contra una mochila independiente; pérdida 4; el voraz cuesta más que el mínimo, como indica el `LEEME`. |
-| Monitor V3 (`variante_3.json`) | Duración base 69 y óptimo (48, costo 19) contra fuerza bruta; duraciones recalculadas de los dos subconjuntos; la heurística respeta \(B\) y no mejora al óptimo. |
+| V3, `casos_control/paralelo_sin_cruce_B4.json` | Heurística `{B}` con duración 35; sobre la cadena de 20 etapas, DP de mochila con reducción 55 y duración 446. |
+| Monitor V1 (`variante_1.json`) | DP con costo mínimo 13; voraz cuesta 14 y cubre todo. |
+| Monitor V2 (`variante_2.json`) | DP con \(C^*=7\); reducciones 31 y 27 para coberturas exacta y voraz; pérdida 4. |
+| Monitor V3 (`variante_3.json`) | Duración base 69; heurística factible con duración 57. |
 
 Salidas en `salidas/segunda_entrega/` (`control_v*.json`, `monitor_v*.json` y
 `resumen_controles.json`), con resultado, traza, tiempo (mediana de `--repeticiones`
 ejecuciones con `time.perf_counter`) y semilla. Los tiempos cambian en cada ejecución;
 los resultados no.
 
-**Sobre el control \(B=4\) de V3:** la guía fija el grafo \(A\to B,\ A\to C,\ B\to C,\ C\to D\),
-\(B=4\) y los resultados (heurística `{B}` con 35, óptimo `{C}` con 28), pero no publica
-los costos. Los de `paralelo_sin_cruce_B4.json` los eligió el equipo y reproducen esos
-resultados con el desempate de la guía; el archivo lo dice en `_nota`.
+**Sobre el control \(B=4\) de V3:** la heurística selecciona `{B}` con duración 35.
+El informe histórico del caso también documenta `{C}` con 28, pero el control actual
+no ejecuta una búsqueda para encontrar o comparar ese resultado.
 
 ### 9.2 Medición contra \(T(n)\) — `medir_complejidad.py`
 
@@ -439,7 +431,7 @@ python -m pytest tests/test_stage4.py  # solo la segunda entrega
 | Archivo | Pruebas | Cubre |
 |---|---:|---|
 | `test_stage1.py` a `test_stage3.py` | 27 | Primera entrega (mochila, cobertura, conjunto, DAG). |
-| `test_stage4.py` | 265 | Voraz ponderado, cota \(H(d)\) en 40 instancias, V2 contra fuerza bruta (30), ruta crítica contra enumeración (60), exacto DAG contra enumeración (40), cadena contra mochila (30), desempates, CLI, datos del monitor, errores sin traceback e informe HTML (variantes del monitor, secciones omitidas, DAG grande, etapa de costo 0, ejemplos de la primera entrega). |
+| `test_stage4.py` | — | Voraz ponderado, cota \(H(d)\), V2, ruta crítica, DP exacta de cadena, heurística DAG de 50 etapas, desempates, CLI, datos del monitor e informes HTML. |
 
 Las pruebas con datos del monitor se omiten solas si falta `data-segunda-entrega/g3/`.
 
@@ -449,10 +441,10 @@ Las pruebas con datos del monitor se omiten solas si falta `data-segunda-entrega
 
 | Quiero cambiar… | Dónde |
 |---|---|
-| El desempate del voraz de V1 | `clave = (razon, candidata.id)` en `voraz_cobertura` (`cobertura.py`). Al cambiarlo hay que actualizar `informe_segunda_entrega.md` (sección 3.6 y limitación 2), `_costos_voraz_por_desempate` en `controles_segunda_entrega.py`, la frase que lo describe en `render_traza_voraz` (`reporte_variantes.py`) y las pruebas de la traza. |
+| El desempate del voraz de V1 | `clave = (razon, candidata.id)` en `voraz_cobertura` (`cobertura.py`), el informe y las pruebas de la traza. |
 | Qué secciones muestra el informe HTML | `FOCO_POR_VARIANTE` y `decidir_secciones` en `reporte_variantes.py`; el texto de cada sección está en las funciones `render_*` del mismo archivo. |
 | El desempate de la heurística de V3 | `_clave_desempate` en `dag.py` (lo fija la guía; los controles lo verifican). |
-| El límite de la enumeración exacta o de la fuerza bruta | `max_etapas=15` en `dag.py` y `limite_candidatas=20` en `cobertura.py`. |
+| DAG ramificado | `resolver_dag_heuristica` en `dag.py`; la solución exacta por DP solo aplica a cadenas. |
 | Formato de entrada | `_cargar_g3` y `_presupuesto_opcional` en `cargador_validador.py`; documentarlo en `01-entrada-datos.md`. |
 | Un campo de salida | La función que arma el `dict` (`_solucion_dict`, `resolver_presupuesto_unico`, `_resultado_dag`), el contrato de la sección 5 y las pruebas de `test_stage4.py`. |
 
@@ -471,8 +463,8 @@ Detalle y justificación en el informe, sección 11.
    posible va de 13 a 17 según el desempate; la regla actual da 14.
 3. **Heurística de V3 sin garantía.** Puede perder reducción respecto del óptimo (el
    control \(B=4\) la pierde); el problema es NP-difícil.
-4. **Exacto en DAG exponencial.** Enumera hasta \(2^n\) subconjuntos, por eso el límite
-   de 15 etapas; en una cadena usa la mochila y no tiene ese límite.
+4. **DAG ramificado.** Se usa la heurística de ruta crítica para mantener un
+   tiempo acotado por el tamaño del grafo; la DP exacta se reserva a cadenas.
 5. **V2 fija primero la cobertura mínima.** Su óptimo conjunto puede diferir del de
    `conjunto` si conviene una cobertura más cara.
 6. **Instancia del control \(B=4\)** construida por el equipo (sección 9.1).

@@ -18,7 +18,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from subproyecto3.cadena_dp import CadenaDP, brute_force_best
+from subproyecto3.cadena_dp import CadenaDP
 from subproyecto3.cobertura import (
     resolver_cobertura_exacta,
     voraz_cobertura,
@@ -319,21 +319,6 @@ def _record_chain(rows: List[dict], repetitions: int) -> None:
             _measure(lambda: CadenaDP(instance).tabla_dp(), repetitions),
             "n * B_acc",
         )
-    for number in (4, 6, 8, 10, 12, 14, 16):
-        instance = _chain_instance(number, budget=max(1, number * 3))
-        _record(
-            rows,
-            "parte1",
-            "fuerza_bruta_mochila",
-            number,
-            0,
-            0,
-            instance.presupuesto,
-            _measure(lambda: brute_force_best(instance), repetitions),
-            "2^n * n",
-        )
-
-
 def _record_cover(rows: List[dict], repetitions: int, seed: int) -> None:
     # (a) n variable con r fijo: T = O(n r^2) es lineal en n.
     fixed_risks = 128
@@ -491,20 +476,6 @@ def _record_joint(rows: List[dict], repetitions: int, seed: int) -> None:
 
 
 def _record_dag(rows: List[dict], repetitions: int) -> None:
-    for number in (4, 6, 8, 10, 12, 14):
-        instance = _dag_instance(number)
-        _record(
-            rows,
-            "parte3_dag",
-            "dag_exacto",
-            number,
-            0,
-            0,
-            instance.presupuesto,
-            _measure(lambda: resolver_dag_exacta(instance), repetitions),
-            "2^n * (n + m)",
-            edges=len(instance.precedencias),
-        )
     for number in (8, 16, 32, 64, 128, 256):
         instance = _dag_instance(number)
         _record(
@@ -799,10 +770,16 @@ def _plot_results(
     ax.legend()
 
     ax = axes[0][1]
-    serie = _series(rows, "fuerza_bruta_mochila")
+    serie = _series(rows, "auditoria_ponderada_voraz_con_traza")
     line(ax, serie, "n", "Mediana observada")
-    overlay(ax, serie, "n", lambda r: r["n"] * 2 ** r["n"], r"$c\cdot n2^n$ (T teórica)")
-    ax.set(title="Parte 1: fuerza bruta", xlabel="n: etapas", ylabel="Tiempo (s)", yscale="log")
+    overlay(
+        ax,
+        serie,
+        "n",
+        lambda r: min(r["n"], r["r"]) * (2 * r["candidates"]) * r["r"],
+        r"$c\cdot\min(g,r)(m{+}g)r$ (T teórica)",
+    )
+    ax.set(title="V1: voraz ponderado", xlabel="n: etapas", ylabel="Tiempo (s)", yscale="log")
     ax.legend()
 
     ax = axes[1][0]
@@ -850,13 +827,10 @@ def _plot_results(
     ax.legend(fontsize="x-small")
 
     ax = axes[2][1]
-    exacto = _series(rows, "dag_exacto")
     heur = _series(rows, "dag_heuristico")
-    line(ax, exacto, "n", "Exacto")
     line(ax, heur, "n", "Heurístico")
-    overlay(ax, exacto, "n", lambda r: 2 ** r["n"] * (r["n"] + r["edges"]), r"$c\cdot2^n(n{+}m)$")
     overlay(ax, heur, "n", lambda r: r["n"] * (r["n"] + r["edges"]), r"$c\cdot n(n{+}m)$")
-    ax.set(title="Parte 3: optimización DAG", xlabel="n: etapas", ylabel="Tiempo (s)", yscale="log")
+    ax.set(title="Parte 3: heurística DAG", xlabel="n: etapas", ylabel="Tiempo (s)", yscale="log")
     ax.legend(fontsize="small")
     fig.suptitle("Validación experimental de complejidad (curvas punteadas: T(n) teórica ajustada)", fontsize=15)
     fig.savefig(output / "tiempo_vs_n.png", dpi=150)
@@ -924,11 +898,8 @@ def _plot_results(
     ax.legend()
 
     ax = axes[1][0]
-    exacto = _series(rows, "dag_exacto")
     heur = _series(rows, "dag_heuristico")
-    line(ax, exacto, "n", "Exacto (enumeración)")
     line(ax, heur, "n", "Heurístico")
-    overlay(ax, exacto, "n", lambda r: 2 ** r["n"] * (r["n"] + r["edges"]), r"$c\cdot2^n(n{+}m)$")
     overlay(ax, heur, "n", lambda r: r["n"] * (r["n"] + r["edges"]), r"$c\cdot n(n{+}m)$")
     ax.set(title="G3 · V3: paralelo sin cruce (DAG)", xlabel="n: etapas",
            ylabel="Tiempo (s)", yscale="log")

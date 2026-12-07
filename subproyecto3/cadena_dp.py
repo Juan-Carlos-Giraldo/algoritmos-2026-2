@@ -58,30 +58,6 @@ class CadenaDP:
         return tiempo_total - reduccion_total
 
 
-def brute_force_best(entrada: Entrada):
-    mejor_reduccion = -1
-    mejor_seleccion: Tuple[str, ...] = tuple()
-    mejor_costo = 0
-    etapas = entrada.etapas
-    n = len(etapas)
-    for mask in range(1 << n):
-        costo = 0
-        reduccion = 0
-        seleccion = []
-        for i, etapa in enumerate(etapas):
-            if (mask >> i) & 1:
-                costo += etapa.costo_aceleracion
-                reduccion += etapa.reduccion
-                seleccion.append(etapa.id)
-        if costo <= entrada.presupuesto and reduccion > mejor_reduccion:
-            mejor_reduccion = reduccion
-            mejor_seleccion = tuple(seleccion)
-            mejor_costo = costo
-    if mejor_reduccion == -1:
-        return {"reduccion": 0, "costo": 0, "etapas": []}
-    return {"reduccion": mejor_reduccion, "costo": mejor_costo, "etapas": list(mejor_seleccion)}
-
-
 def obtener_resultado_cadena(entrada: Entrada) -> dict:
     solucion = CadenaDP(entrada)
     tabla = solucion.tabla_dp()
@@ -95,5 +71,4 @@ def obtener_resultado_cadena(entrada: Entrada) -> dict:
         "duracion_total": solucion.duracion_total(seleccionadas),
         "tabla_dp": tabla,
         "fila_final": fila_final,
-        "verificacion_fuerza_bruta": brute_force_best(entrada),
     }

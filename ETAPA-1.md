@@ -70,7 +70,6 @@ El módulo ejecutable `subproyecto3` ofrece estos comandos:
 ```powershell
 py -3 -m subproyecto3 validar entrada_G3_mochila_20_nodos_ejemplo.json
 py -3 -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json
-py -3 -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json --comparar-fuerza-bruta
 py -3 -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json --salida salidas
 py -3 -m subproyecto3 generar-ejemplos
 ```
@@ -241,19 +240,6 @@ La implementación almacena la tabla completa para facilitar explicación,
 reconstrucción y consulta. Una versión que solo necesitara el valor óptimo
 podría reducir memoria usando una fila, pero ya no conservaría directamente
 toda la información requerida para esta salida.
-
-### Fuerza bruta de verificación
-
-`brute_force_best` enumera los \(2^n\) subconjuntos y, para cada uno, recorre
-hasta \(n\) etapas para sumar costos y reducciones. Su tiempo es
-
-\[
-T_{\text{fuerza bruta}}(n) = \Theta(n2^n) = O(n2^n).
-\]
-
-El espacio auxiliar es \(O(n)\) para acumular el subconjunto candidato. Este
-método es útil como oráculo de prueba para \(n\) pequeño, no como solución para
-entradas grandes.
 
 ## Verificación realizada
 

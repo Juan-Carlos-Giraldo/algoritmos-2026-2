@@ -1,0 +1,744 @@
+{
+  "metodo": "voraz_ponderado",
+  "exacta": false,
+  "ponderada": true,
+  "variantes_auditadas": [
+    "E02:completa",
+    "E09:completa",
+    "E10:completa",
+    "E22:completa",
+    "E26:completa",
+    "E29:completa",
+    "E30:completa",
+    "E33:completa",
+    "E34:completa",
+    "E43:completa"
+  ],
+  "cantidad_variantes": 10,
+  "costo_auditoria": 62,
+  "riesgos_cubiertos": [
+    "R1",
+    "R10",
+    "R11",
+    "R12",
+    "R13",
+    "R14",
+    "R15",
+    "R16",
+    "R17",
+    "R18",
+    "R19",
+    "R2",
+    "R20",
+    "R21",
+    "R22",
+    "R23",
+    "R24",
+    "R25",
+    "R26",
+    "R27",
+    "R28",
+    "R29",
+    "R3",
+    "R30",
+    "R31",
+    "R32",
+    "R33",
+    "R34",
+    "R35",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9"
+  ],
+  "objetivo": 62,
+  "tipo_objetivo": "costo",
+  "traza": [
+    {
+      "paso": 1,
+      "elegida": "E26:completa",
+      "costo": 5,
+      "riesgos_nuevos": [
+        "R1",
+        "R16",
+        "R18",
+        "R2",
+        "R23",
+        "R26",
+        "R31",
+        "R4",
+        "R5",
+        "R7"
+      ],
+      "razon_costo_por_riesgo_nuevo": 0.5,
+      "riesgos_cubiertos_acumulados": [
+        "R1",
+        "R16",
+        "R18",
+        "R2",
+        "R23",
+        "R26",
+        "R31",
+        "R4",
+        "R5",
+        "R7"
+      ],
+      "riesgos_pendientes": [
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R17",
+        "R19",
+        "R20",
+        "R21",
+        "R22",
+        "R24",
+        "R25",
+        "R27",
+        "R28",
+        "R29",
+        "R3",
+        "R30",
+        "R32",
+        "R33",
+        "R34",
+        "R35",
+        "R6",
+        "R8",
+        "R9"
+      ],
+      "costo_acumulado": 5,
+      "siguientes_mejores_candidatas": [
+        {
+          "candidata": "E24:completa",
+          "riesgos_nuevos": 6,
+          "costo": 4
+        },
+        {
+          "candidata": "E02:completa",
+          "riesgos_nuevos": 5,
+          "costo": 4
+        },
+        {
+          "candidata": "E22:completa",
+          "riesgos_nuevos": 7,
+          "costo": 6
+        }
+      ]
+    },
+    {
+      "paso": 2,
+      "elegida": "E22:completa",
+      "costo": 6,
+      "riesgos_nuevos": [
+        "R12",
+        "R13",
+        "R22",
+        "R24",
+        "R8",
+        "R9"
+      ],
+      "razon_costo_por_riesgo_nuevo": 1.0,
+      "riesgos_cubiertos_acumulados": [
+        "R1",
+        "R12",
+        "R13",
+        "R16",
+        "R18",
+        "R2",
+        "R22",
+        "R23",
+        "R24",
+        "R26",
+        "R31",
+        "R4",
+        "R5",
+        "R7",
+        "R8",
+        "R9"
+      ],
+      "riesgos_pendientes": [
+        "R10",
+        "R11",
+        "R14",
+        "R15",
+        "R17",
+        "R19",
+        "R20",
+        "R21",
+        "R25",
+        "R27",
+        "R28",
+        "R29",
+        "R3",
+        "R30",
+        "R32",
+        "R33",
+        "R34",
+        "R35",
+        "R6"
+      ],
+      "costo_acumulado": 11,
+      "siguientes_mejores_candidatas": [
+        {
+          "candidata": "E24:completa",
+          "riesgos_nuevos": 4,
+          "costo": 4
+        },
+        {
+          "candidata": "E29:completa",
+          "riesgos_nuevos": 6,
+          "costo": 6
+        },
+        {
+          "candidata": "E30:completa",
+          "riesgos_nuevos": 7,
+          "costo": 7
+        }
+      ]
+    },
+    {
+      "paso": 3,
+      "elegida": "E30:completa",
+      "costo": 7,
+      "riesgos_nuevos": [
+        "R11",
+        "R15",
+        "R29",
+        "R30",
+        "R32",
+        "R33"
+      ],
+      "razon_costo_por_riesgo_nuevo": 1.1666666666666667,
+      "riesgos_cubiertos_acumulados": [
+        "R1",
+        "R11",
+        "R12",
+        "R13",
+        "R15",
+        "R16",
+        "R18",
+        "R2",
+        "R22",
+        "R23",
+        "R24",
+        "R26",
+        "R29",
+        "R30",
+        "R31",
+        "R32",
+        "R33",
+        "R4",
+        "R5",
+        "R7",
+        "R8",
+        "R9"
+      ],
+      "riesgos_pendientes": [
+        "R10",
+        "R14",
+        "R17",
+        "R19",
+        "R20",
+        "R21",
+        "R25",
+        "R27",
+        "R28",
+        "R3",
+        "R34",
+        "R35",
+        "R6"
+      ],
+      "costo_acumulado": 18,
+      "siguientes_mejores_candidatas": [
+        {
+          "candidata": "E29:completa",
+          "riesgos_nuevos": 5,
+          "costo": 6
+        },
+        {
+          "candidata": "E02:completa",
+          "riesgos_nuevos": 3,
+          "costo": 4
+        },
+        {
+          "candidata": "E10:completa",
+          "riesgos_nuevos": 5,
+          "costo": 7
+        }
+      ]
+    },
+    {
+      "paso": 4,
+      "elegida": "E29:completa",
+      "costo": 6,
+      "riesgos_nuevos": [
+        "R21",
+        "R27",
+        "R28",
+        "R3"
+      ],
+      "razon_costo_por_riesgo_nuevo": 1.5,
+      "riesgos_cubiertos_acumulados": [
+        "R1",
+        "R11",
+        "R12",
+        "R13",
+        "R15",
+        "R16",
+        "R18",
+        "R2",
+        "R21",
+        "R22",
+        "R23",
+        "R24",
+        "R26",
+        "R27",
+        "R28",
+        "R29",
+        "R3",
+        "R30",
+        "R31",
+        "R32",
+        "R33",
+        "R4",
+        "R5",
+        "R7",
+        "R8",
+        "R9"
+      ],
+      "riesgos_pendientes": [
+        "R10",
+        "R14",
+        "R17",
+        "R19",
+        "R20",
+        "R25",
+        "R34",
+        "R35",
+        "R6"
+      ],
+      "costo_acumulado": 24,
+      "siguientes_mejores_candidatas": [
+        {
+          "candidata": "E34:completa",
+          "riesgos_nuevos": 4,
+          "costo": 6
+        },
+        {
+          "candidata": "E02:completa",
+          "riesgos_nuevos": 2,
+          "costo": 4
+        },
+        {
+          "candidata": "E43:completa",
+          "riesgos_nuevos": 4,
+          "costo": 8
+        }
+      ]
+    },
+    {
+      "paso": 5,
+      "elegida": "E02:completa",
+      "costo": 4,
+      "riesgos_nuevos": [
+        "R14",
+        "R25"
+      ],
+      "razon_costo_por_riesgo_nuevo": 2.0,
+      "riesgos_cubiertos_acumulados": [
+        "R1",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16",
+        "R18",
+        "R2",
+        "R21",
+        "R22",
+        "R23",
+        "R24",
+        "R25",
+        "R26",
+        "R27",
+        "R28",
+        "R29",
+        "R3",
+        "R30",
+        "R31",
+        "R32",
+        "R33",
+        "R4",
+        "R5",
+        "R7",
+        "R8",
+        "R9"
+      ],
+      "riesgos_pendientes": [
+        "R10",
+        "R17",
+        "R19",
+        "R20",
+        "R34",
+        "R35",
+        "R6"
+      ],
+      "costo_acumulado": 28,
+      "siguientes_mejores_candidatas": [
+        {
+          "candidata": "E16:completa",
+          "riesgos_nuevos": 3,
+          "costo": 9
+        },
+        {
+          "candidata": "E34:completa",
+          "riesgos_nuevos": 2,
+          "costo": 6
+        },
+        {
+          "candidata": "E42:completa",
+          "riesgos_nuevos": 2,
+          "costo": 6
+        }
+      ]
+    },
+    {
+      "paso": 6,
+      "elegida": "E10:completa",
+      "costo": 7,
+      "riesgos_nuevos": [
+        "R10",
+        "R35"
+      ],
+      "razon_costo_por_riesgo_nuevo": 3.5,
+      "riesgos_cubiertos_acumulados": [
+        "R1",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16",
+        "R18",
+        "R2",
+        "R21",
+        "R22",
+        "R23",
+        "R24",
+        "R25",
+        "R26",
+        "R27",
+        "R28",
+        "R29",
+        "R3",
+        "R30",
+        "R31",
+        "R32",
+        "R33",
+        "R35",
+        "R4",
+        "R5",
+        "R7",
+        "R8",
+        "R9"
+      ],
+      "riesgos_pendientes": [
+        "R17",
+        "R19",
+        "R20",
+        "R34",
+        "R6"
+      ],
+      "costo_acumulado": 35,
+      "siguientes_mejores_candidatas": [
+        {
+          "candidata": "E45:completa",
+          "riesgos_nuevos": 4,
+          "costo": 14
+        },
+        {
+          "candidata": "E33:completa",
+          "riesgos_nuevos": 2,
+          "costo": 8
+        },
+        {
+          "candidata": "E43:completa",
+          "riesgos_nuevos": 2,
+          "costo": 8
+        }
+      ]
+    },
+    {
+      "paso": 7,
+      "elegida": "E33:completa",
+      "costo": 8,
+      "riesgos_nuevos": [
+        "R17",
+        "R20"
+      ],
+      "razon_costo_por_riesgo_nuevo": 4.0,
+      "riesgos_cubiertos_acumulados": [
+        "R1",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16",
+        "R17",
+        "R18",
+        "R2",
+        "R20",
+        "R21",
+        "R22",
+        "R23",
+        "R24",
+        "R25",
+        "R26",
+        "R27",
+        "R28",
+        "R29",
+        "R3",
+        "R30",
+        "R31",
+        "R32",
+        "R33",
+        "R35",
+        "R4",
+        "R5",
+        "R7",
+        "R8",
+        "R9"
+      ],
+      "riesgos_pendientes": [
+        "R19",
+        "R34",
+        "R6"
+      ],
+      "costo_acumulado": 43,
+      "siguientes_mejores_candidatas": [
+        {
+          "candidata": "E16:completa",
+          "riesgos_nuevos": 2,
+          "costo": 9
+        },
+        {
+          "candidata": "E09:completa",
+          "riesgos_nuevos": 1,
+          "costo": 5
+        },
+        {
+          "candidata": "E28:completa",
+          "riesgos_nuevos": 3,
+          "costo": 16
+        }
+      ]
+    },
+    {
+      "paso": 8,
+      "elegida": "E09:completa",
+      "costo": 5,
+      "riesgos_nuevos": [
+        "R6"
+      ],
+      "razon_costo_por_riesgo_nuevo": 5.0,
+      "riesgos_cubiertos_acumulados": [
+        "R1",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16",
+        "R17",
+        "R18",
+        "R2",
+        "R20",
+        "R21",
+        "R22",
+        "R23",
+        "R24",
+        "R25",
+        "R26",
+        "R27",
+        "R28",
+        "R29",
+        "R3",
+        "R30",
+        "R31",
+        "R32",
+        "R33",
+        "R35",
+        "R4",
+        "R5",
+        "R6",
+        "R7",
+        "R8",
+        "R9"
+      ],
+      "riesgos_pendientes": [
+        "R19",
+        "R34"
+      ],
+      "costo_acumulado": 48,
+      "siguientes_mejores_candidatas": [
+        {
+          "candidata": "E34:completa",
+          "riesgos_nuevos": 1,
+          "costo": 6
+        },
+        {
+          "candidata": "E01:completa",
+          "riesgos_nuevos": 1,
+          "costo": 7
+        },
+        {
+          "candidata": "E45:completa",
+          "riesgos_nuevos": 2,
+          "costo": 14
+        }
+      ]
+    },
+    {
+      "paso": 9,
+      "elegida": "E34:completa",
+      "costo": 6,
+      "riesgos_nuevos": [
+        "R34"
+      ],
+      "razon_costo_por_riesgo_nuevo": 6.0,
+      "riesgos_cubiertos_acumulados": [
+        "R1",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16",
+        "R17",
+        "R18",
+        "R2",
+        "R20",
+        "R21",
+        "R22",
+        "R23",
+        "R24",
+        "R25",
+        "R26",
+        "R27",
+        "R28",
+        "R29",
+        "R3",
+        "R30",
+        "R31",
+        "R32",
+        "R33",
+        "R34",
+        "R35",
+        "R4",
+        "R5",
+        "R6",
+        "R7",
+        "R8",
+        "R9"
+      ],
+      "riesgos_pendientes": [
+        "R19"
+      ],
+      "costo_acumulado": 54,
+      "siguientes_mejores_candidatas": [
+        {
+          "candidata": "E45:completa",
+          "riesgos_nuevos": 2,
+          "costo": 14
+        },
+        {
+          "candidata": "E43:completa",
+          "riesgos_nuevos": 1,
+          "costo": 8
+        },
+        {
+          "candidata": "E19:completa",
+          "riesgos_nuevos": 1,
+          "costo": 10
+        }
+      ]
+    },
+    {
+      "paso": 10,
+      "elegida": "E43:completa",
+      "costo": 8,
+      "riesgos_nuevos": [
+        "R19"
+      ],
+      "razon_costo_por_riesgo_nuevo": 8.0,
+      "riesgos_cubiertos_acumulados": [
+        "R1",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16",
+        "R17",
+        "R18",
+        "R19",
+        "R2",
+        "R20",
+        "R21",
+        "R22",
+        "R23",
+        "R24",
+        "R25",
+        "R26",
+        "R27",
+        "R28",
+        "R29",
+        "R3",
+        "R30",
+        "R31",
+        "R32",
+        "R33",
+        "R34",
+        "R35",
+        "R4",
+        "R5",
+        "R6",
+        "R7",
+        "R8",
+        "R9"
+      ],
+      "riesgos_pendientes": [],
+      "costo_acumulado": 62,
+      "siguientes_mejores_candidatas": [
+        {
+          "candidata": "E19:completa",
+          "riesgos_nuevos": 1,
+          "costo": 10
+        },
+        {
+          "candidata": "E08:completa",
+          "riesgos_nuevos": 1,
+          "costo": 14
+        },
+        {
+          "candidata": "E23:completa",
+          "riesgos_nuevos": 1,
+          "costo": 14
+        }
+      ]
+    }
+  ]
+}

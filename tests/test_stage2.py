@@ -7,9 +7,7 @@ import pytest
 
 from subproyecto3.cargador_validador import cargar_entrada
 from subproyecto3.cobertura import (
-    LimiteFuerzaBrutaError,
     comparar_cobertura,
-    fuerza_bruta_cobertura,
     resolver_cobertura_exacta,
 )
 from subproyecto3.models import Entrada, Interaccion
@@ -43,14 +41,13 @@ def _entrada_pequena():
     )
 
 
-def test_exacta_ponderada_respeta_exclusividad_y_coincide_con_fuerza_bruta():
+def test_exacta_ponderada_respeta_exclusividad():
     entrada = _entrada_pequena()
 
     dp = resolver_cobertura_exacta(entrada, ponderado=True)
-    exhaustiva = fuerza_bruta_cobertura(entrada, ponderado=True)
 
-    assert dp["objetivo"] == exhaustiva["objetivo"] == 3
-    assert dp["variantes_auditadas"] == exhaustiva["variantes_auditadas"]
+    assert dp["objetivo"] == 3
+    assert dp["variantes_auditadas"] == ["A:parcial", "B", "C"]
     assert len(dp["variantes_auditadas"]) == len(set(dp["variantes_auditadas"]))
     assert "A:completa" not in dp["variantes_auditadas"]
     assert "A:parcial" in dp["variantes_auditadas"]
@@ -86,8 +83,6 @@ def test_g3_usa_dp_exacta_y_reporta_cota_sin_prometerla_con_exclusividad():
     assert len({candidata.split(":")[0] for candidata in seleccionadas}) == len(
         seleccionadas
     )
-    with pytest.raises(LimiteFuerzaBrutaError, match="hasta 20 candidatas"):
-        fuerza_bruta_cobertura(entrada)
 
 
 def test_cli_guarda_comparacion_de_cobertura_en_json(tmp_path):

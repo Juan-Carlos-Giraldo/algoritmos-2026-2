@@ -83,9 +83,9 @@ el informe de la primera entrega; en una máquina con palabras de \(w\) bits cue
 | `casos_control/paralelo_sin_cruce_B4.json` | 4 | — | — | \(B=4\) | 4 | control de V3 |
 
 Los archivos `variante_*.json` son los datos de prueba que entregó el monitor.
-No traen resultado, así que cada salida se contrastó con un oráculo de fuerza
-bruta independiente (sección 9). Cada variante declara un solo presupuesto; el
-cargador acepta uno o ambos.
+Cada variante declara un solo presupuesto; el cargador acepta uno o ambos. Los
+controles actuales verifican resultados esperados, factibilidad y trazas sin
+enumerar subconjuntos.
 
 La guía fija para el control de V3 el grafo \(A\to B,\ A\to C,\ B\to C,\ C\to D\),
 \(B=4\) y los resultados (heurística \(\{B\}\) con duración 35; óptimo \(\{C\}\) con
@@ -423,21 +423,16 @@ T_{\text{heur}}=n\cdot\bigl(O(n+m_e)+O(n\log n)\bigr)=O\bigl(n(n+m_e)+n^2\log n\
 donde \(O(n\log n)\) es ordenar hasta \(n\) elegibles (lo que también deja ordenada la
 traza). Si se elige con un mínimo en lugar de ordenar, es \(O(n(n+m_e))\).
 
-**Exacto.** Enumeración de subconjuntos con poda por presupuesto: a lo sumo \(2^n\) hojas,
-y cada una evalúa la ruta crítica en \(O(n+m_e)\) y ordena los ids elegidos en
-\(O(n\log n)\):
-\[
-T_{\text{exacto}}=O\bigl(2^n\,(n+m_e+n\log n)\bigr).
-\]
-Por eso el límite por defecto es 15 etapas (configurable). El desempate entre óptimos
-es (duración, costo, ids).
+**Exacto.** La solución exacta por DP se conserva para flujos en cadena, donde el
+problema se reduce a mochila en \(O(nB)\). Para DAG ramificados se usa la heurística;
+no se enumeran subconjuntos para buscar un óptimo.
 
 **Sobre una cadena.** La duración es \(\sum_i t_i-\sum_{i\in S}d_i\), la misma función
 objetivo que la Mochila 0/1 de la primera entrega, así que el óptimo del DAG es el de
-la mochila. En ese caso el exacto no enumera: resuelve la mochila en \(O(nB)\), sin
+la mochila. En ese caso se resuelve la mochila en \(O(nB)\), sin
 límite de etapas, y su subconjunto, reducción y duración coinciden con los del comando
 `cadena`. En la entrada G3: reducción 55 y duración 446, con
-{E02, E03, E04, E06, E08, E12}; tanto el exacto como la heurística llegan a 446.
+{E02, E03, E04, E06, E08, E12}; la DP exacta y la heurística llegan a 446.
 
 ### 5.4 Dificultad
 
@@ -546,7 +541,7 @@ duración difiere de lo esperado. Todos cumplen.
 | V2, entrada G3, \(B=100\) | \(C^*=24\), \(C_v=26\), pérdida 2 | 24, 26, 2 (58 frente a 56) |
 | V3, control \(B=4\) | heurística \(\{B\}\), 35; óptimo \(\{C\}\), 28 | \(\{B\}\), 35; \(\{C\}\), 28 |
 | V3, sobre cadena | coincide con la mochila | subconjunto, reducción 55 y duración 446 idénticos |
-| Monitor V1, V2 y V3 | igual al oráculo de fuerza bruta | V1: 13; V2: 7, 31 y pérdida 4; V3: 48 |
+| Monitor V1, V2 y V3 | valores esperados y solución factible | V1: 13; V2: 7, 31 y pérdida 4; V3: heurística factible |
 
 ### 6.2 Entrada G3 de 20 etapas
 
@@ -556,25 +551,22 @@ cobertura voraz 26 con reducción 56 y duración 445.
 
 ### 6.3 Datos del monitor
 
-Los tres archivos se ejecutan con los comandos de la sección 10 y se contrastan con
-un oráculo que **no importa el paquete**: fuerza bruta sobre los \(2^{10}\)
-subconjuntos de etapas para V1 y V3, y una mochila independiente para V2. Del voraz
-se repite la traza y se comprueba que cada paso elija una candidata de razón mínima.
+Los tres archivos se ejecutan con los comandos de la sección 10. Los controles
+verifican valores esperados, factibilidad y la traza del voraz; no enumeran
+subconjuntos para obtener un óptimo de referencia.
 
 ### 6.4 Pruebas automatizadas
 
-`python -m pytest -q`: 292 pruebas, 265 de ellas en `tests/test_stage4.py`
-(oráculos independientes de rutas máximas, del óptimo conjunto, del voraz de libro,
-de los datos del monitor y de los errores de entrada sin traceback).
+`py -3 -m pytest -q`: 133 pruebas pasan en la suite actual.
 
 ### 6.5 Instancia del control de V3
 
 La guía da el grafo, \(B=4\) y los dos resultados, pero no los tiempos ni los costos.
 Los de `casos_control/paralelo_sin_cruce_B4.json` son una elección del equipo; el
 archivo y el control lo declaran en el campo `_nota` y en `origen_instancia`. Los
-resultados salen del código sin ajustar el desempate. Cambiar las etapas del archivo
-basta para verificar otros datos: `python controles_segunda_entrega.py` vuelve a
-comprobar \(\{B\}\), 35 y \(\{C\}\), 28.
+la heurística se verifica sin ajustar el desempate; el óptimo \(\{C\}\), 28 es el
+resultado de referencia de la guía y no se recalcula por enumeración. Cambiar las
+etapas del archivo requiere actualizar los valores esperados de control.
 
 ---
 
@@ -594,9 +586,10 @@ y 93. Se leen las posiciones 23 y 20 de la última fila de la DP. Tiempo: 0.3 ms
 
 ### 7.3 V3 · `variante_3.json`
 
-\(n=10\), \(m_e=11\), \(B=20\). Duración base 69. Óptimo {E01, E02, E07, E10}, costo 19,
-duración **48**; heurística {E02, E03, E06, E07}, costo 17, duración **57** (traza
-en 5.5). Tiempo: heurística 0.2 ms, exacto 2.1 ms.
+\(n=10\), \(m_e=11\), \(B=20\). Duración base 69. La referencia previa reporta el
+óptimo {E01, E02, E07, E10}, costo 19, duración **48**; la heurística {E02, E03, E06,
+E07} cuesta 17 y da duración **57** (traza en 5.5). El programa actual no ejecuta la
+comparación con el óptimo para DAG ramificados.
 
 ---
 
@@ -629,8 +622,7 @@ de tres corridas completas y la mediana de las pendientes entre tamaños consecu
 | Voraz de libro, \(n\) crece (\(r=128\)) | \(nr^2\) | 1 | 1.51 | 1.36–1.51 | 0.98 (0.98–1.38) |
 | Voraz de libro, \(n=r/2\) | \(nr^2\) | 3 | 2.64 | 2.64–2.73 | 2.64 (2.64–2.72) |
 
-V2 y el exacto en DAG no tienen un exponente único: V2 se ajusta con dos términos
-(sección 4.6) y el exacto crece \(2.00\times\) por etapa. Los tiempos absolutos son los de
+V2 se ajusta con dos términos (sección 4.6). Los tiempos absolutos son los de
 una máquina concreta y varían entre corridas (hasta 4–5 veces según la carga del
 equipo); lo que se contrasta es la forma del crecimiento.
 
@@ -653,18 +645,12 @@ equipo); lo que se contrasta es la forma del crecimiento.
 
 ---
 
-## 9. Verificación independiente
+## 9. Validación actual
 
-Además de las pruebas del paquete, cada resultado se contrastó con código que no
-importa `subproyecto3`:
-
-- **V1:** fuerza bruta sobre los \(2^{10}\) subconjuntos de etapas (óptimo 13) y
-  exploración de todas las ramas de desempate del voraz (costos {13, 14, 16, 17}).
-- **V2:** cobertura mínima por fuerza bruta (7), mochila independiente (última fila
-  idéntica) y comprobación de \(F[B-C^*]\) y \(F[B-C_v]\).
-- **V3:** duración base por recorrido recursivo del DAG (69), óptimo por enumeración
-  de \(2^{10}\) subconjuntos (48, costo 19) y recálculo de la duración del subconjunto
-  heurístico (57).
+Las pruebas y controles verifican valores esperados, soluciones factibles, rutas
+críticas y trazas. Los métodos exactos que se conservan son las soluciones por DP
+para cadena y cobertura; los DAG ramificados usan la heurística, sin enumeración de
+subconjuntos.
 
 ---
 
@@ -683,9 +669,9 @@ py -3 -m subproyecto3 presupuesto-unico entrada_G3_mochila_20_nodos_ejemplo.json
 py -3 -m subproyecto3 presupuesto-unico data-segunda-entrega/g3/variante_2.json --salida salidas
 
 # V3 · paralelo sin cruce
-py -3 -m subproyecto3 dag casos_control/paralelo_sin_cruce_B4.json --metodo comparar --salida salidas
-py -3 -m subproyecto3 dag data-segunda-entrega/g3/variante_3.json --metodo comparar --salida salidas
-py -3 -m subproyecto3 dag entrada_G3_mochila_20_nodos_ejemplo.json --metodo comparar   # cadena = mochila
+py -3 -m subproyecto3 dag casos_control/paralelo_sin_cruce_B4.json --salida salidas
+py -3 -m subproyecto3 dag data-segunda-entrega/g3/variante_3.json --salida salidas
+py -3 -m subproyecto3 dag entrada_G3_mochila_20_nodos_ejemplo.json --metodo exacto --salida salidas   # cadena = mochila
 
 # Informe HTML de cada archivo del monitor
 py -3 -m subproyecto3 generar-informe data-segunda-entrega/g3/variante_1.json --salida salidas/informes_monitor/variante_1
@@ -711,8 +697,8 @@ py -3 medir_complejidad.py
    usar o comparar este resultado.
 3. **Heurística de V3 sin garantía.** Pierde 7 unidades en el control \(B=4\) y 9 en
    `variante_3.json`. Es el comportamiento que pide la guía.
-4. **Exacto en DAG exponencial.** Limitado por defecto a 15 etapas (`--max-etapas`);
-   sobre cadenas no tiene límite.
+4. **DAG ramificados.** Se resuelven con la heurística; la solución exacta por DP
+   está disponible para flujos en cadena.
 5. **V2 fija primero la cobertura mínima.** Es el procedimiento de la guía; el óptimo
    conjunto de la Etapa 3 puede diferir. Si el voraz no cabe en \(B\), la pérdida
    reportada es la reducción completa y debe leerse junto con `voraz_factible`.

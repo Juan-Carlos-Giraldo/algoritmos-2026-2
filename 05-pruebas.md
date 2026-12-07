@@ -8,7 +8,8 @@ anterior se prueba solo para garantizar compatibilidad del cargador.
 
 1. **Unitarias:** normalización de campos, derivación de reducciones y
    validaciones de G3.
-2. **Contra referencia:** DP frente a fuerza bruta para entradas pequeñas.
+2. **Resultados conocidos:** soluciones DP, voraces y heurísticas frente a
+   valores esperados y propiedades de factibilidad.
 3. **Propiedades:** factibilidad del costo, duración calculada y reconstrucción.
 4. **Integración:** interfaz CLI, archivos JSON y generación de informe.
 
@@ -37,7 +38,7 @@ anterior se prueba solo para garantizar compatibilidad del cargador.
 | C1-03 | Solución G3 de cadena | Costo elegido ≤ 72; reducción máxima 55 y duración total 446 |
 | C1-04 | Presupuesto de aceleración cero | No se acelera ninguna etapa y la duración es la suma normal |
 | C1-05 | Presupuesto suficiente para todas las etapas | Se acelera toda etapa útil y se respeta el costo total |
-| C1-06 | Instancias pequeñas | DP coincide con fuerza bruta para todas las selecciones |
+| C1-06 | Instancias pequeñas | DP reconstruye una selección óptima conocida y factible |
 | C1-07 | Reconstrucción | Suma de costos ≤ presupuesto y suma de reducciones = `DP[n][B_acc]` |
 | C1-08 | Consulta de fila final | Cada valor para `b ≤ B_acc` coincide con el óptimo de ese presupuesto |
 | C1-09 | Flujo con ramificación | Se rechaza en `cadena` y se evalúa con los comandos `dag` de V3 |
@@ -48,11 +49,11 @@ anterior se prueba solo para garantizar compatibilidad del cargador.
 |---|---|---|
 | C2-01 | Unión de coberturas completas | Cubre todos los IDs de riesgo |
 | C2-02 | Opciones parciales y completas | Costos y riesgos respetan sus registros de entrada |
-| C2-03 | Exclusividad de variantes por etapa | La DP y fuerza bruta eligen como máximo una opción por etapa |
+| C2-03 | Exclusividad de variantes por etapa | La DP elige como máximo una opción por etapa |
 | C2-04 | Voraz no ponderado | Cubre todo el universo en a lo sumo `min(g,r)` elecciones |
 | C2-05 | Voraz ponderado | Costo/riesgos nuevos se comparan contra solución exacta |
 | C2-06 | Cota de aproximación | Reporta razón medida y `H(d)`; no atribuye la garantía clásica a G3 |
-| C2-07 | Instancia G3 completa | DP exacta cubre los 12 riesgos con 4 variantes; fuerza bruta rechaza 35 candidatas |
+| C2-07 | Instancia G3 completa | DP exacta cubre los 12 riesgos con 4 variantes |
 | C2-08 | CLI cobertura | Produce JSON en terminal y guarda el archivo solicitado |
 | C2-09 | Experimento estándar de la cota | 900 instancias sin exclusividad, óptimo por DP, razón voraz/óptimo ≤ `H_r` en todas las instancias |
 | C2-10 | Crecimiento del voraz | Cronometra varios `n,r` y contrasta el crecimiento medido con `O(n·r²)`; genera PNG |
@@ -67,7 +68,7 @@ anterior se prueba solo para garantizar compatibilidad del cargador.
 | C3-03 | Método heurístico | Solución factible; pérdida de reducción medida frente al exacto |
 | C3-04 | Mejora local/recocido | Factibilidad, no empeoramiento de la solución inicial y reproducibilidad con la misma semilla |
 | C3-05 | Ruta más larga de DAG | Coincide con cálculo manual en grafo pequeño |
-| C3-06 | DAG exacto | Se verifica el óptimo en instancia pequeña y se rechaza más de 15 etapas en un DAG no lineal; en una cadena coincide con la mochila |
+| C3-06 | DAG | En cadenas usa DP de mochila; en DAG ramificados la exacta se rechaza y el CLI usa heurística, incluso con 50 etapas |
 | C3-07 | DAG heurístico | Es factible; instancia con resultado subóptimo documentada en `ETAPA-3.md` |
 | C3-08 | Comparación de métodos | Incluye objetivo, costos, tiempo y carácter exacto; se exporta a JSON |
 | C3-09 | Medición de conjunto/DAG | Registra tiempos con tamaños escalables y genera gráficas |
@@ -77,12 +78,11 @@ anterior se prueba solo para garantizar compatibilidad del cargador.
 `tests/test_stage1.py` cubre la carga y solución G3, el mapeo de la reducción,
 compatibilidad con formato legado, errores de reducción/flujo/riesgos y la
 generación de ejemplos G3 con informe HTML. `tests/test_stage2.py` verifica
-exclusividad, fuerza bruta frente a DP, voraces ponderados/no ponderados,
-comparación de cotas, límite de fuerza bruta, exportación CLI e informe HTML
+exclusividad, DP, voraces ponderados/no ponderados, comparación de cotas,
+exportación CLI e informe HTML
 con resultados ponderados y la reconstrucción de DP. `tests/test_stage3.py`
 verifica la DP conjunta, la infactibilidad, la factibilidad/reproducibilidad de
-las heurísticas, la ruta crítica, el límite de enumeración DAG, el contraejemplo
-no óptimo y la exportación CLI. `tests/test_stage4.py` cubre la segunda
+las heurísticas, la ruta crítica, la heurística DAG y la exportación CLI. `tests/test_stage4.py` cubre la segunda
 entrega: voraz ponderado y su traza, cota H(d), un solo presupuesto B, DAG
 (ruta crítica, heurística, exacto y cadena igual a la mochila), datos del
 monitor, errores de entrada sin traceback y el informe HTML de cada variante

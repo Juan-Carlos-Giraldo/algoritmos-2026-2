@@ -89,12 +89,10 @@ esa ruta; elige una etapa nueva, así que hay a lo sumo \(n\) iteraciones.
 Cada una cuesta \(O(n+m_e)\) más ordenar hasta \(n\) elegibles (\(O(n\log n)\), lo que
 también deja ordenada la traza): \(T=O(n(n+m_e)+n^2\log n)\).
 
-**Exacto.** Enumeración con poda por presupuesto: \(O(2^n(n+m_e+n\log n))\) en un
-DAG general (el \(n\log n\) ordena los ids de cada hoja; límite configurable de 15
-etapas). **Sobre una cadena** la duración es
-\(\sum t_i-\sum_{i\in S}d_i\) y el exacto es la Mochila 0/1 de la primera entrega:
-\(O(nB)\), sin límite de etapas; el resultado (subconjunto, reducción y duración)
-coincide con el de `cadena`.
+**Exacto.** La solución exacta por DP se conserva para flujos en cadena:
+\(\sum t_i-\sum_{i\in S}d_i\) se resuelve como la Mochila 0/1 de la primera entrega,
+en \(O(nB)\) y sin límite de etapas. Para DAG ramificados se usa la heurística; no
+se ejecuta una búsqueda exacta de subconjuntos.
 
 **NP-dureza.** Una cadena es un caso particular de DAG, así que el problema
 general es al menos tan difícil como la Mochila 0/1.
@@ -132,9 +130,8 @@ no se deja engañar por un cambio de régimen de memoria:
 
 El 1.51 del voraz de libro con \(n\) creciente es un salto de régimen de memoria
 (de 4.3 ms a 30 ms entre \(n=128\) y \(n=256\), y luego crecimiento lineal); la
-mediana local, 0.98, recupera el 1 teórico. V2 y el exacto en DAG general no tienen
-un exponente único: V2 se ajusta con dos términos y el exacto crece \(2.00\times\)
-por etapa. El análisis completo está en `informe_segunda_entrega.md`, sección 8.
+mediana local, 0.98, recupera el 1 teórico. V2 se ajusta con dos términos. El
+análisis completo está en `informe_segunda_entrega.md`, sección 8.
 
 El voraz entregado, con máscaras de bits, crece más lento que \(r^2\) (pendiente
 ≈ 2 con \(n=r/2\)): es una cota superior válida, no ajustada, porque cada
@@ -150,15 +147,16 @@ El monitor entregó cuatro archivos de 10 etapas **sin resultados**; la variante
 (tres integrantes) no aplica a este grupo. Cada archivo declara un solo
 presupuesto y repite el costo de auditoría en `costo_auditoria` y en
 `variaciones_auditoria`; el cargador lo admite y comprueba que ambos coincidan
-(ver `01-entrada-datos.md`). Como no hay valores de referencia, cada resultado se
-verificó con fuerza bruta sobre los \(2^{10}\) subconjuntos, con un oráculo que
-solo lee el JSON.
+(ver `01-entrada-datos.md`). Los valores de V1 y V2 se contrastan con sus soluciones
+DP y voraces. En V3 se valida la duración base y la factibilidad/traza de la
+heurística; el valor óptimo mostrado en esta tabla es una referencia del análisis
+anterior, no una comparación que ejecute el programa.
 
 | Archivo | Comando | Óptimo | Algoritmo del paquete |
 |---|---|---|---|
 | `variante_1.json` · V1 | `cobertura … --ponderado` | costo 13: E01, E05, E06 | voraz: costo 14 (E03, E01, E05, E09); razón 1.077 ≤ \(H(3)\) = 1.833 |
 | `variante_2.json` · V2 | `presupuesto-unico` | B = 30, cobertura mínima 7 (E01, E02): reducción 31 | voraz cuesta 10, deja 20 a la mochila: reducción 27; **pérdida 4** |
-| `variante_3.json` · V3 | `dag … --metodo comparar` | B = 20, base 69: {E01, E02, E07, E10}, costo 19, duración 48 | heurística {E02, E03, E06, E07}, costo 17, duración 57 |
+| `variante_3.json` · V3 | `dag …` | referencia: B = 20, base 69, duración óptima 48 | heurística {E02, E03, E06, E07}, costo 17, duración 57 |
 
 En V2 el voraz cuesta más que la cobertura mínima y a la mochila le queda menos
 presupuesto, como anticipa el LEEME del monitor. La pérdida sale de la última fila
@@ -174,7 +172,8 @@ paga E01 y E10, que acortan **todas** las ramas a la vez y la razón no lo ve.
 `generar-informe` ya no es solo de la primera etapa: además de la DP de aceleración y
 la cobertura, dibuja la **traza del voraz ponderado** (V1), la sección de **un solo
 presupuesto B** (V2, con la última fila de la DP y las dos lecturas resaltadas) y la
-**ruta crítica con heurística y óptimo** (V3, con la traza de la heurística). Elige
+**ruta crítica con heurística** (V3, con la traza de la heurística; para cadenas
+conserva la solución exacta por DP). Elige
 las secciones por la `variante` del archivo (`auditoria_ponderada`,
 `presupuesto_conjunto`, `paralelo_sin_cruce`) y, si no la declara, por lo que pueden
 calcular sus datos; las que no aplican se omiten y el informe dice por qué. Con
@@ -195,5 +194,4 @@ py -3 controles_segunda_entrega.py   # imprime OK/ERR por control y guarda las t
 Escribe `salidas/segunda_entrega/control_v{1,2,3}_*.json` (V1 y V2 sobre la entrada G3
 de 20 etapas; V3 sobre el caso \(B=4\)), `monitor_v{1,2,3}_*.json` (datos del
 monitor, si existe la carpeta) y `resumen_controles.json`; termina con código 1 si
-algún total, subconjunto o duración difiere de lo esperado o del oráculo de fuerza
-bruta.
+algún total, subconjunto, duración, factibilidad o traza difiere de lo esperado.

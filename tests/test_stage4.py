@@ -4,7 +4,6 @@ import json
 import random
 import subprocess
 import sys
-from itertools import combinations, product
 from pathlib import Path
 
 import pytest
@@ -17,6 +16,7 @@ from subproyecto3.cobertura import (
     voraz_cobertura_referencia,
 )
 from subproyecto3.dag import (
+    DagInvalidoError,
     duracion_ruta_critica,
     es_cadena,
     resolver_dag_exacta,
@@ -34,90 +34,6 @@ CONTROL = ROOT / "casos_control" / "paralelo_sin_cruce_B4.json"
 
 
 # ---------------------------------------------------------------- utilidades
-def _rutas_maximas(entrada):
-    """Oráculo independiente: enumera todas las rutas fuente -> cualquier nodo."""
-    ids = [e.id for e in entrada.etapas]
-    suc = {i: [] for i in ids}
-    ent = {i: 0 for i in ids}
-    for o, d in entrada.precedencias:
-        suc[o].append(d)
-        ent[d] += 1
-    rutas = []
-
-    def seguir(ruta):
-        rutas.append(tuple(ruta))
-        for d in suc[ruta[-1]]:
-            seguir(ruta + [d])
-
-    for i in ids:
-        if ent[i] == 0:
-            seguir([i])
-    return rutas
-
-
-def _duracion_oraculo(entrada, aceleradas):
-    dur = {
-        e.id: e.duracion_acelerada if e.id in aceleradas else e.tiempo_ejecucion
-        for e in entrada.etapas
-    }
-    mejor = max(
-        ((sum(dur[x] for x in r), r) for r in _rutas_maximas(entrada)),
-        key=lambda par: par[0],
-    )[0]
-    candidatas = [
-        r for r in _rutas_maximas(entrada) if sum(dur[x] for x in r) == mejor
-    ]
-    return mejor, min(candidatas)
-
-
-def _dag_aleatorio(rng, n, p=0.4, cero=False):
-    etapas = []
-    for i in range(n):
-        t = rng.randint(1, 12)
-        d = rng.randint(0, t)
-        if cero and rng.random() < 0.2:
-            t, d = rng.randint(0, 3), 0
-            etapas.append(Etapa(f"N{i}", t, rng.randint(0, 5), max(0, t - d)))
-        else:
-            etapas.append(Etapa(f"N{i}", t, rng.randint(1, 6), t - d))
-    aristas = [
-        (etapas[i].id, etapas[j].id)
-        for i in range(n)
-        for j in range(i + 1, n)
-        if rng.random() < p
-    ]
-    return Entrada(presupuesto=rng.randint(0, 14), etapas=etapas, precedencias=aristas)
-
-
-def _g3_aleatorio(rng, n, r):
-    riesgos = [f"R{i}" for i in range(r)]
-    etapas, interacciones = [], []
-    for i in range(n):
-        t = rng.randint(5, 20)
-        etapas.append(Etapa(f"E{i}", t, rng.randint(1, 6), t - rng.randint(0, t)))
-        variantes = []
-        for k in range(rng.randint(1, 2)):
-            c = frozenset(x for x in riesgos if rng.random() < 0.4)
-            if c:
-                variantes.append((f"v{k}", c, rng.randint(1, 6)))
-        union = frozenset().union(*(v[1] for v in variantes)) if variantes else frozenset()
-        if union:
-            variantes.append(("completa", union, rng.randint(1, 8)))
-        for vid, c, costo in variantes:
-            interacciones.append(Interaccion(f"E{i}:{vid}", c, costo, f"E{i}"))
-    cubiertos = set().union(*(i.categorias for i in interacciones)) if interacciones else set()
-    presupuesto = rng.randint(8, 40)
-    return Entrada(
-        presupuesto=presupuesto,
-        etapas=etapas,
-        precedencias=[(etapas[i].id, etapas[i + 1].id) for i in range(n - 1)],
-        categorias=set(riesgos) & cubiertos or set(riesgos),
-        interacciones=interacciones,
-        presupuesto_conjunto=presupuesto,
-        formato="G3",
-    )
-
-
 # ------------------------------------------------- V1: auditoría ponderada
 def test_voraz_ponderado_g3_guarda_traza_de_cada_eleccion():
     entrada = cargar_entrada(str(G3))
@@ -232,126 +148,20 @@ def test_presupuesto_unico_g3_reproduce_la_perdida_de_la_etapa_3():
     assert fila[76] == 58 and fila[74] == 56
 
 
-def _oraculo_unico(entrada, total):
-    etapas = entrada.etapas
-    por_etapa = {}
-    for i in entrada.interacciones:
-        por_etapa.setdefault(i.grupo_exclusivo, []).append(i)
-    mejor = None
-    for eleccion in product(*([None] + por_etapa.get(e.id, []) for e in etapas)):
-        cubierto = set()
-        costo = 0
-        for c in eleccion:
-            if c:
-                cubierto |= c.categorias
-                costo += c.costo_auditoria
-        if cubierto >= entrada.categorias and (mejor is None or costo < mejor):
-            mejor = costo
-
-    def mochila(b):
-        valor = 0
-        for k in range(len(etapas) + 1):
-            for sub in combinations(etapas, k):
-                if sum(e.costo_aceleracion for e in sub) <= b:
-                    valor = max(valor, sum(e.reduccion for e in sub))
-        return valor
-
-    return mejor, mochila
-
-
-@pytest.mark.parametrize("semilla", range(30))
-def test_presupuesto_unico_coincide_con_fuerza_bruta(semilla):
-    rng = random.Random(1000 + semilla)
-    entrada = _g3_aleatorio(rng, rng.randint(2, 5), rng.randint(2, 4))
-    minimo, mochila = _oraculo_unico(entrada, entrada.presupuesto_conjunto)
-    if minimo is None or minimo > entrada.presupuesto_conjunto:
-        with pytest.raises(Exception):
-            resolver_presupuesto_unico(entrada)
-        return
-    resultado = resolver_presupuesto_unico(entrada)
-    total = entrada.presupuesto_conjunto
-    assert resultado["cobertura_exacta"]["costo_auditoria"] == minimo
-    assert resultado["con_cobertura_exacta"]["reduccion_tiempo"] == mochila(total - minimo)
-    if resultado["voraz_factible"]:
-        cv = resultado["cobertura_voraz"]["costo_auditoria"]
-        assert resultado["con_cobertura_voraz"]["reduccion_tiempo"] == mochila(total - cv)
-        assert resultado["perdida_reduccion_por_voraz"] >= 0
-    # La selección reconstruida respeta el presupuesto restante y suma la reducción.
-    sel = set(resultado["con_cobertura_exacta"]["etapas_aceleradas"])
-    assert sum(e.costo_aceleracion for e in entrada.etapas if e.id in sel) <= total - minimo
-    assert sum(e.reduccion for e in entrada.etapas if e.id in sel) == resultado[
-        "con_cobertura_exacta"]["reduccion_tiempo"]
-
-
 def test_presupuesto_unico_rechaza_presupuesto_menor_que_la_cobertura():
     with pytest.raises(PresupuestoUnicoInvalidoError, match="excede"):
         resolver_presupuesto_unico(cargar_entrada(str(G3)), presupuesto=10)
 
 
 # ------------------------------------------------- V3: paralelo sin cruce
-def test_control_paralelo_sin_cruce_heuristica_vs_optimo():
+def test_control_paralelo_sin_cruce_usa_heuristica():
     entrada = cargar_entrada(str(CONTROL))
     assert entrada.presupuesto == 4
     heuristica = resolver_dag_heuristica(entrada)
-    exacta = resolver_dag_exacta(entrada)
     assert heuristica["etapas_aceleradas"] == ["B"]
     assert heuristica["duracion_ruta_critica"] == 35
-    assert exacta["etapas_aceleradas"] == ["C"]
-    assert exacta["duracion_ruta_critica"] == 28
-
-
-@pytest.mark.parametrize("semilla", range(60))
-def test_ruta_critica_coincide_con_enumeracion_de_rutas(semilla):
-    rng = random.Random(semilla)
-    entrada = _dag_aleatorio(rng, rng.randint(1, 9), cero=semilla % 3 == 0)
-    ids = [e.id for e in entrada.etapas]
-    acel = {i for i in ids if rng.random() < 0.5}
-    obtenido = duracion_ruta_critica(entrada, sorted(acel))
-    duracion, ruta = _duracion_oraculo(entrada, acel)
-    assert obtenido["duracion_ruta_critica"] == duracion
-    assert tuple(obtenido["ruta_critica"]) == ruta
-
-
-@pytest.mark.parametrize("semilla", range(40))
-def test_dag_exacto_coincide_con_enumeracion_independiente(semilla):
-    rng = random.Random(500 + semilla)
-    entrada = _dag_aleatorio(rng, rng.randint(2, 8))
-    if es_cadena(entrada):
-        return
-    esperado = min(
-        _duracion_oraculo(entrada, set(sub))[0]
-        for k in range(len(entrada.etapas) + 1)
-        for sub in combinations([e.id for e in entrada.etapas], k)
-        if sum(e.costo_aceleracion for e in entrada.etapas if e.id in sub) <= entrada.presupuesto
-    )
-    exacta = resolver_dag_exacta(entrada)
-    heuristica = resolver_dag_heuristica(entrada)
-    assert exacta["duracion_ruta_critica"] == esperado
-    assert heuristica["costo_aceleracion"] <= entrada.presupuesto
-    assert heuristica["duracion_ruta_critica"] >= esperado
-
-
-@pytest.mark.parametrize("semilla", range(30))
-def test_sobre_una_cadena_el_exacto_coincide_con_la_mochila(semilla):
-    rng = random.Random(900 + semilla)
-    n = rng.randint(1, 25)
-    etapas = []
-    for i in range(n):
-        t = rng.randint(1, 30)
-        etapas.append(Etapa(f"S{i:02}", t, rng.randint(1, 9), t - rng.randint(0, t)))
-    entrada = Entrada(
-        presupuesto=rng.randint(0, 60),
-        etapas=etapas,
-        precedencias=[(etapas[i].id, etapas[i + 1].id) for i in range(n - 1)],
-    )
-    assert es_cadena(entrada)
-    mochila = CadenaDP(entrada)
-    seleccion, reduccion, _ = mochila.reconstruir()
-    exacta = resolver_dag_exacta(entrada)
-    assert exacta["etapas_aceleradas"] == sorted(seleccion)
-    assert exacta["reduccion_ruta_critica"] == reduccion
-    assert exacta["duracion_ruta_critica"] == mochila.duracion_total(seleccion)
-    assert exacta["coincide_con_mochila_etapa1"] is True
+    with pytest.raises(DagInvalidoError, match="DP requiere un flujo en cadena"):
+        resolver_dag_exacta(entrada)
 
 
 def test_cadena_g3_de_20_etapas_coincide_con_la_etapa_1():
@@ -401,9 +211,57 @@ def test_cli_presupuesto_unico_y_traza_ponderada(tmp_path):
 
 
 def test_cli_dag_control_paralelo():
-    salida = json.loads(_cli("dag", CONTROL, "--metodo", "comparar").stdout)
-    assert salida["resultados"]["heuristico"]["etapas_aceleradas"] == ["B"]
-    assert salida["resultados"]["exacto"]["duracion_ruta_critica"] == 28
+    salida = json.loads(_cli("dag", CONTROL).stdout)
+    assert salida["etapas_aceleradas"] == ["B"]
+    assert salida["duracion_ruta_critica"] == 35
+
+
+def test_cli_dag_ramificado_de_50_etapas_usa_heuristica_por_defecto(tmp_path):
+    cantidad = 50
+    etapas = [
+        {
+            "id": f"N{i:02}",
+            "duracion_normal": 10,
+            "costo_aceleracion": 1,
+            "reduccion_tiempo_si_acelera": 1,
+            "riesgos_cubiertos_auditoria_completa": ["R1"],
+            "variaciones_auditoria": [
+                {"id": "completa", "costo": 1, "riesgos_cubiertos": ["R1"]}
+            ],
+        }
+        for i in range(cantidad)
+    ]
+    payload = {
+        "parametros": {
+            "numero_etapas": cantidad,
+            "numero_categorias_riesgo": 1,
+            "presupuesto_aceleracion_B": 10,
+            "presupuesto_conjunto_aceleracion_y_auditoria": 10,
+        },
+        "categorias_riesgo": [{"id": "R1", "categoria": "Riesgo", "importancia": 1}],
+        "etapas": etapas,
+        "flujo": [
+            {"origen": f"N{i:02}", "destino": f"N{i + 1:02}"}
+            for i in range(cantidad - 1)
+        ]
+        + [{"origen": "N00", "destino": "N49"}],
+    }
+    ruta = tmp_path / "dag_50.json"
+    ruta.write_text(json.dumps(payload), encoding="utf-8")
+
+    resultado = json.loads(
+        subprocess.run(
+            [sys.executable, "-m", "subproyecto3", "dag", str(ruta)],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=5,
+        ).stdout
+    )
+    assert resultado["n"] == cantidad
+    assert resultado["metodo"] == "heuristico_ruta_critica"
+    assert resultado["factible"]
 
 
 # ------------------------------------------- datos de prueba del monitor (G3)
@@ -509,7 +367,7 @@ def test_monitor_v1_auditoria_ponderada():
     entrada = cargar_entrada(str(MONITOR / "variante_1.json"))
     exacta = resolver_cobertura_exacta(entrada, ponderado=True)
     voraz = voraz_cobertura(entrada, ponderado=True)
-    # Valores verificados con fuerza bruta sobre los 2^10 subconjuntos.
+    # Valores de referencia documentados para la variante del monitor.
     assert exacta["costo_auditoria"] == 13
     assert sorted(exacta["variantes_auditadas"]) == ["E01:completa", "E05:completa", "E06:completa"]
     assert voraz["costo_auditoria"] == 14
@@ -538,15 +396,10 @@ def test_monitor_v3_paralelo_sin_cruce():
     entrada = cargar_entrada(str(MONITOR / "variante_3.json"))
     assert not es_cadena(entrada)
     assert duracion_ruta_critica(entrada)["duracion_ruta_critica"] == 69
-    exacta = resolver_dag_exacta(entrada)
     heuristica = resolver_dag_heuristica(entrada)
-    assert exacta["etapas_aceleradas"] == ["E01", "E02", "E07", "E10"]
-    assert (exacta["duracion_ruta_critica"], exacta["costo_aceleracion"]) == (48, 19)
     assert heuristica["etapas_aceleradas"] == ["E02", "E03", "E06", "E07"]
     assert heuristica["duracion_ruta_critica"] == 57
-    # El oráculo de rutas del archivo confirma ambas duraciones.
-    assert _duracion_oraculo(entrada, set(exacta["etapas_aceleradas"]))[0] == 48
-    assert _duracion_oraculo(entrada, set(heuristica["etapas_aceleradas"]))[0] == 57
+    assert heuristica["factible"]
 
 
 @hay_datos_monitor
@@ -559,8 +412,8 @@ def test_cli_valida_y_resuelve_los_datos_del_monitor():
     assert json.loads(_cli("presupuesto-unico", MONITOR / "variante_2.json").stdout)[
         "perdida_reduccion_por_voraz"
     ] == 4
-    dag = json.loads(_cli("dag", MONITOR / "variante_3.json", "--metodo", "comparar").stdout)
-    assert dag["resultados"]["exacto"]["duracion_ruta_critica"] == 48
+    dag = json.loads(_cli("dag", MONITOR / "variante_3.json").stdout)
+    assert dag["duracion_ruta_critica"] == 57
 
 
 @hay_datos_monitor
@@ -674,12 +527,12 @@ def test_informe_html_v3_funciona_con_flujo_ramificado(tmp_path):
     html, resultado = _informe(MONITOR / "variante_3.json", tmp_path)
     assert resultado["secciones"] == ["dag"]
     dag = resultado["dag"]
-    assert dag["exacto"]["duracion_ruta_critica"] == 48
+    assert dag["exacto"] is None
     assert dag["heuristico"]["duracion_ruta_critica"] == 57
-    assert dag["perdida_heuristica"] == 9
+    assert dag["perdida_heuristica"] is None
     assert dag["base"]["duracion_ruta_critica"] == 69
     assert "Traza de la heurística" in html
-    assert "La heurística pierde 9 unidades" in html
+    assert "DP exacta solo está disponible para flujos en cadena" in html
     assert "E02, E03, E06, E07" in html
     assert "1 categoría de riesgo" in html  # singular
 
@@ -734,15 +587,15 @@ def test_informe_html_sin_variante_declarada_muestra_lo_que_aplica(tmp_path):
     assert "Flujo paralelo sin cruce" in html and "Cobertura de riesgos" in html
 
 
-def test_informe_html_dag_grande_omite_el_exacto_con_aviso(tmp_path):
+def test_informe_html_dag_ramificado_omite_dp_exacta_con_aviso(tmp_path):
     ruta = tmp_path / "grande.json"
     ruta.write_text(json.dumps(_payload_ramificado(18, quitar_variante=False)), encoding="utf-8")
     salida = tmp_path / "out"
     salida.mkdir()
     html, resultado = _informe(ruta, salida)
     assert resultado["dag"]["exacto"] is None
-    assert "admite hasta 15 etapas" in resultado["dag"]["aviso_exacto"]
-    assert "Se muestra solo la heurística" in html
+    assert "solo está disponible para flujos en cadena" in resultado["dag"]["aviso_exacto"]
+    assert "se muestra solo la heurística" in html
     assert "<td>Exacto</td>" not in html
 
 

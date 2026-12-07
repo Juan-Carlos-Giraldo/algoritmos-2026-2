@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-import time
 from collections import deque
 from dataclasses import replace
 from fractions import Fraction
-from typing import List, Optional, Sequence, Tuple
+from typing import List, Sequence, Tuple
 
 from .cadena_dp import CadenaDP
 from .models import Entrada
@@ -12,10 +11,6 @@ from .models import Entrada
 
 class DagInvalidoError(ValueError):
     """La entrada o los parámetros no permiten optimizar el DAG."""
-
-
-class LimiteDagExactoError(ValueError):
-    """La instancia excede el límite de nodos del método exacto."""
 
 
 def _validar_entrada_dag(entrada: Entrada) -> None:
@@ -208,49 +203,15 @@ def _exacta_cadena_mochila(entrada: Entrada) -> dict:
     return resultado
 
 
-def resolver_dag_exacta(entrada: Entrada, max_etapas: int = 15) -> dict:
-    """Óptimo exacto. Cadena: DP de mochila O(nB); DAG general: enumeración.
-
-    La enumeración visita a lo sumo 2^n subconjuntos; cada hoja evalúa la ruta
-    crítica en O(n + m) y ordena los ids elegidos en O(n log n):
-    O(2^n (n + m + n log n)).
-    """
+def resolver_dag_exacta(entrada: Entrada) -> dict:
+    """Resuelve exactamente una cadena mediante la DP de mochila O(nB)."""
     _validar_entrada_dag(entrada)
-    if max_etapas < 0:
-        raise DagInvalidoError("max_etapas no puede ser negativo")
-    if es_cadena(entrada):
-        return _exacta_cadena_mochila(entrada)
-    numero_etapas = len(entrada.etapas)
-    if numero_etapas > max_etapas:
-        raise LimiteDagExactoError(
-            f"La enumeración exacta admite hasta {max_etapas} etapas; "
-            f"la entrada tiene {numero_etapas}"
+    if not es_cadena(entrada):
+        raise DagInvalidoError(
+            "La solución exacta por DP requiere un flujo en cadena; "
+            "use el método heurístico para DAG ramificados"
         )
-
-    grafo = _Grafo(entrada)
-    costos = [etapa.costo_aceleracion for etapa in entrada.etapas]
-    presupuesto = entrada.presupuesto
-    mejor: Optional[Tuple[Tuple[int, int, Tuple[str, ...]], Tuple[str, ...]]] = None
-
-    def explorar(indice: int, elegidas: List[int], costo: int) -> None:
-        nonlocal mejor
-        if indice == numero_etapas:
-            duracion, _ = grafo.ruta_critica(frozenset(elegidas))
-            ids = tuple(sorted(grafo.ids[i] for i in elegidas))
-            clave = (duracion, costo, ids)
-            if mejor is None or clave < mejor[0]:
-                mejor = (clave, ids)
-            return
-        explorar(indice + 1, elegidas, costo)
-        if costo + costos[indice] <= presupuesto:
-            elegidas.append(indice)
-            explorar(indice + 1, elegidas, costo + costos[indice])
-            elegidas.pop()
-
-    explorar(0, [], 0)
-    if mejor is None:
-        raise DagInvalidoError("No existe una selección de aceleraciones factible")
-    return _resultado_dag(entrada, "exacto_dag", True, mejor[1])
+    return _exacta_cadena_mochila(entrada)
 
 
 def _clave_desempate(indice: int, etapa) -> tuple:
@@ -326,29 +287,3 @@ def resolver_dag_heuristica(entrada: Entrada) -> dict:
     )
     resultado["traza"] = traza
     return resultado
-
-
-def comparar_dag(entrada: Entrada, max_etapas: int = 15) -> dict:
-    resultados = {}
-    tiempos = {}
-    for nombre, ejecutar in (
-        ("exacto", lambda: resolver_dag_exacta(entrada, max_etapas)),
-        ("heuristico", lambda: resolver_dag_heuristica(entrada)),
-    ):
-        inicio = time.perf_counter()
-        resultados[nombre] = ejecutar()
-        tiempos[nombre] = time.perf_counter() - inicio
-
-    tabla = []
-    for nombre, resultado in resultados.items():
-        tabla.append(
-            {
-                "metodo": nombre,
-                "duracion_ruta_critica": resultado["duracion_ruta_critica"],
-                "reduccion_ruta_critica": resultado["reduccion_ruta_critica"],
-                "costo_aceleracion": resultado["costo_aceleracion"],
-                "tiempo_segundos": tiempos[nombre],
-                "exacta": resultado["exacta"],
-            }
-        )
-    return {"resultados": resultados, "tabla_comparativa": tabla}

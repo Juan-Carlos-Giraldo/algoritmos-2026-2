@@ -13,12 +13,10 @@ from .cargador_validador import (
     cargar_entrada,
     validar_cadena_entrada,
 )
-from .cadena_dp import CadenaDP, brute_force_best, obtener_resultado_cadena
+from .cadena_dp import CadenaDP, obtener_resultado_cadena
 from .cobertura import (
     CoberturaInvalidaError,
-    LimiteFuerzaBrutaError,
     comparar_cobertura,
-    fuerza_bruta_cobertura,
     resolver_cobertura_exacta,
     voraz_cobertura,
 )
@@ -37,8 +35,6 @@ from .presupuesto_unico import (
 )
 from .dag import (
     DagInvalidoError,
-    LimiteDagExactoError,
-    comparar_dag,
     duracion_ruta_critica,
     es_cadena,
     resolver_dag_exacta,
@@ -56,12 +52,9 @@ __all__ = [
     "cargar_entrada",
     "validar_cadena_entrada",
     "CadenaDP",
-    "brute_force_best",
     "obtener_resultado_cadena",
     "CoberturaInvalidaError",
-    "LimiteFuerzaBrutaError",
     "resolver_cobertura_exacta",
-    "fuerza_bruta_cobertura",
     "voraz_cobertura",
     "comparar_cobertura",
     "Etapa3InvalidaError",
@@ -74,8 +67,6 @@ __all__ = [
     "PresupuestoUnicoInvalidoError",
     "resolver_presupuesto_unico",
     "DagInvalidoError",
-    "LimiteDagExactoError",
-    "comparar_dag",
     "duracion_ruta_critica",
     "es_cadena",
     "resolver_dag_exacta",

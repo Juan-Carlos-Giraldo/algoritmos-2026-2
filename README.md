@@ -49,11 +49,6 @@ La entrada G3 separa `presupuesto_aceleracion_B` del presupuesto conjunto. El
 comando `cadena` de la Etapa 1 usa solamente el presupuesto de aceleración,
 imprime la solución y la tabla DP completa, y conserva en el resultado el
 presupuesto conjunto y los datos de auditoría.
-Para comprobar la solución con fuerza bruta en entradas pequeñas:
-
-```powershell
-py -3 -m subproyecto3 cadena entrada_G3_mochila_20_nodos_ejemplo.json --comparar-fuerza-bruta
-```
 
 Para guardar la respuesta JSON de una entrada en una carpeta:
 
@@ -73,12 +68,11 @@ py -3 -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json --ponde
 py -3 -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json --ponderado --salida salidas
 ```
 
-La fuerza bruta puede usarse con `--fuerza-bruta` solo para instancias de hasta
-20 candidatas; la entrada G3 de referencia tiene 35 y se resuelve con DP por
-máscaras. La salida aclara que `H(d)` es una comparación empírica para G3,
+La solución exacta se calcula siempre con DP por máscaras. La salida aclara que
+`H(d)` es una comparación empírica para G3,
 pues las variantes excluyentes no satisfacen el modelo estándar de Set Cover.
 Las ejecuciones guardadas aparecen como
-`cobertura_<entrada>_<ponderada|no_ponderada>_<dp|fuerza_bruta>.json` en la
+`cobertura_<entrada>_<ponderada|no_ponderada>_dp.json` en la
 carpeta indicada.
 
 La garantía armónica \(H_r\) se contrastó además en 900 instancias aleatorias
@@ -134,7 +128,7 @@ motivo, las que no le corresponden:
 |---|---|
 | `variante_1.json` (auditoría ponderada) | Cobertura de riesgos y **traza del voraz** paso a paso, con H(d) |
 | `variante_2.json` (un solo presupuesto) | Cobertura, traza del voraz y **V2**: C\*, Cv, última fila de la DP con `F[B−C*]` y `F[B−Cv]` resaltadas, y pérdida |
-| `variante_3.json` (paralelo sin cruce) | **V3**: ruta crítica, exacto frente a heurística, pérdida de la heurística y su traza |
+| `variante_3.json` (paralelo sin cruce) | **V3**: ruta crítica y heurística con su traza |
 
 Un archivo sin `variante` (la entrada G3 de 20 etapas, los ejemplos) muestra todas las
 secciones que pueda calcular con sus datos.
@@ -167,20 +161,19 @@ También puedes solicitar un solo método con `--metodo exacto`,
 `heuristico`, `mejora_local` o `recocido_simulado`.
 
 El comando `dag` calcula la ruta crítica de un DAG y optimiza aceleraciones.
-En un DAG general la enumeración exacta admite hasta 15 etapas (otro límite con
-`--max-etapas`); en una **cadena** el exacto es la Mochila 0/1 de la Etapa 1 y no
-tiene ese límite:
+En DAG ramificados ejecuta la heurística de ruta crítica, que es el método
+predeterminado y no enumera subconjuntos. El modo `exacto` solo está disponible
+para una **cadena**, donde usa la Mochila 0/1 de la Etapa 1:
 
 ```powershell
-py -3 -m subproyecto3 dag entrada_G3_mochila_20_nodos_ejemplo.json --metodo heuristico --salida salidas
-py -3 -m subproyecto3 dag mi_entrada_dag.json --metodo comparar --max-etapas 15 --salida salidas
+py -3 -m subproyecto3 dag entrada_G3_mochila_20_nodos_ejemplo.json --metodo exacto --salida salidas
+py -3 -m subproyecto3 dag mi_entrada_dag.json --salida salidas
 ```
 
 La entrada G3 de referencia es lineal y el método heurístico produce duración
 de ruta crítica 446 con presupuesto de aceleración 72. Para analizar un flujo
 ramificado, usa un JSON G3 o legado cuyas precedencias formen un DAG.
-`ETAPA-3.md` describe una instancia pequeña donde la heurística no alcanza el
-óptimo y documenta los algoritmos y su eficiencia.
+La salida informa la ruta crítica, las decisiones voraces y el costo usado.
 
 ## Validación experimental y gráficas
 
@@ -216,19 +209,19 @@ de \(T(n)\) en `ETAPA-4.md`.
 |---|---|---|
 | V1 · Auditoría ponderada (con traza) | `py -3 -m subproyecto3 cobertura entrada_G3_mochila_20_nodos_ejemplo.json --ponderado --salida salidas` | óptimo 24, voraz 26; la traza está en `voraz.traza` |
 | V2 · Un solo presupuesto B | `py -3 -m subproyecto3 presupuesto-unico entrada_G3_mochila_20_nodos_ejemplo.json --salida salidas` | C* = 24, Cv = 26, reducción 58 frente a 56, pérdida 2 |
-| V3 · Paralelo sin cruce, B = 4 | `py -3 -m subproyecto3 dag casos_control/paralelo_sin_cruce_B4.json --metodo comparar --salida salidas` | heurística {B}, duración 35; óptimo {C}, duración 28 |
-| V3 · Sobre una cadena = mochila | `py -3 -m subproyecto3 dag entrada_G3_mochila_20_nodos_ejemplo.json --metodo comparar` | el exacto coincide con `cadena` (reducción 55, duración 446) |
+| V3 · Paralelo sin cruce, B = 4 | `py -3 -m subproyecto3 dag casos_control/paralelo_sin_cruce_B4.json --salida salidas` | heurística {B}, duración 35 |
+| V3 · Sobre una cadena = mochila | `py -3 -m subproyecto3 dag entrada_G3_mochila_20_nodos_ejemplo.json --metodo exacto` | DP de mochila (reducción 55, duración 446) |
 | Datos del monitor · V1 (`variante_1.json`) | `py -3 -m subproyecto3 cobertura data-segunda-entrega/g3/variante_1.json --ponderado --salida salidas` | óptimo 13 (E01, E05, E06); voraz 14 (E03, E01, E05, E09) |
 | Datos del monitor · V2 (`variante_2.json`) | `py -3 -m subproyecto3 presupuesto-unico data-segunda-entrega/g3/variante_2.json --salida salidas` | B = 30; C* = 7, Cv = 10; reducción 31 frente a 27; pérdida 4 |
-| Datos del monitor · V3 (`variante_3.json`) | `py -3 -m subproyecto3 dag data-segunda-entrega/g3/variante_3.json --metodo comparar --salida salidas` | duración base 69; óptimo {E01, E02, E07, E10} con 48; heurística {E02, E03, E06, E07} con 57 |
+| Datos del monitor · V3 (`variante_3.json`) | `py -3 -m subproyecto3 dag data-segunda-entrega/g3/variante_3.json --salida salidas` | duración base 69; heurística {E02, E03, E06, E07} con 57 |
 | Los controles + evidencia | `py -3 controles_segunda_entrega.py` | `OK` en cada control; JSON con resultado, tiempo y traza en `salidas/segunda_entrega/` |
 | Mediciones y gráficas (≥ 5 tamaños, semilla fija) | `py -3 medir_complejidad.py` | CSV, JSON y PNG en `salidas/validacion_experimental/` |
 | Pruebas | `py -3 -m pytest -q` | todas en verde |
 
 > Los archivos de `data-segunda-entrega/g3/` los dio el monitor **sin resultados**
-> (la variante 4, de tres integrantes, no aplica a este grupo). Por eso
-> `controles_segunda_entrega.py` compara el paquete con un oráculo de fuerza bruta
-> que solo lee el JSON. Cada variante trae un solo presupuesto; ver
+> (la variante 4, de tres integrantes, no aplica a este grupo). Los controles
+> verifican valores de referencia conocidos, factibilidad y trazas. Cada variante
+> trae un solo presupuesto; ver
 > `01-entrada-datos.md`. `cadena` y `presupuesto-unico` exigen una cadena y, ante un
 > flujo ramificado como `variante_3.json`, responden con un error y remiten a `dag`.
 

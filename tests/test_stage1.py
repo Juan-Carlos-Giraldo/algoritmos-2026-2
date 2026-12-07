@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from subproyecto3.cadena_dp import CadenaDP, brute_force_best
+from subproyecto3.cadena_dp import CadenaDP
 from subproyecto3.cargador_validador import EntradaInvalidaError, cargar_entrada
 from subproyecto3.demo import generar_ejemplos
 
@@ -43,7 +43,7 @@ def test_g3_deriva_reduccion_directa_y_resuelve_dp():
     assert len(tabla) == 21
 
 
-def test_fuerza_bruta_coincide_con_dp_en_instancia_pequena(tmp_path):
+def test_dp_resuelve_instancia_pequena_y_reconstruye_seleccion(tmp_path):
     payload = {
         "presupuesto": 5,
         "etapas": [
@@ -57,7 +57,17 @@ def test_fuerza_bruta_coincide_con_dp_en_instancia_pequena(tmp_path):
     entrada = cargar_entrada(str(ruta))
 
     assert entrada.formato == "legado"
-    assert brute_force_best(entrada)["reduccion"] == CadenaDP(entrada).tabla_dp()[-1][-1]
+    solver = CadenaDP(entrada)
+    tabla = solver.tabla_dp()
+    seleccionadas, reduccion, _ = solver.reconstruir(tabla)
+
+    assert reduccion == 6
+    assert set(seleccionadas) == {"A", "C"}
+    assert sum(
+        etapa.costo_aceleracion
+        for etapa in entrada.etapas
+        if etapa.id in seleccionadas
+    ) <= entrada.presupuesto
 
 
 def test_rechaza_reduccion_mayor_que_duracion_en_g3(tmp_path):

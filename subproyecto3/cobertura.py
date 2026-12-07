@@ -11,10 +11,6 @@ class CoberturaInvalidaError(ValueError):
     """La instancia no permite ejecutar el método de cobertura solicitado."""
 
 
-class LimiteFuerzaBrutaError(ValueError):
-    """La fuerza bruta se solicitó para demasiadas candidatas."""
-
-
 @dataclass(frozen=True)
 class _Candidata:
     id: str
@@ -169,70 +165,6 @@ def resolver_cobertura_exacta(entrada: Entrada, ponderado: bool = False) -> dict
         metodo="dp_mascara_riesgos",
     )
     resultado["objetivo"] = mejor[0]
-    resultado["tipo_objetivo"] = "costo" if ponderado else "cantidad"
-    return resultado
-
-
-def fuerza_bruta_cobertura(
-    entrada: Entrada,
-    ponderado: bool = False,
-    limite_candidatas: int = 20,
-) -> dict:
-    """Enumera subconjuntos, respetando como máximo una variante por etapa."""
-    candidatas, mascara_objetivo = _preparar_candidatas(entrada)
-    if len(candidatas) > limite_candidatas:
-        raise LimiteFuerzaBrutaError(
-            f"La fuerza bruta admite hasta {limite_candidatas} candidatas; "
-            f"la entrada tiene {len(candidatas)}"
-        )
-    if ponderado:
-        _validar_costos(candidatas)
-
-    mejor_objetivo: Optional[int] = None
-    mejor_ids: Tuple[str, ...] = tuple()
-    for seleccion in range(1 << len(candidatas)):
-        mascara_cubierta = 0
-        grupos_usados = set()
-        ids_seleccionados = []
-        objetivo = 0
-        valida = True
-        for indice, candidata in enumerate(candidatas):
-            if not (seleccion & (1 << indice)):
-                continue
-            if candidata.grupo in grupos_usados:
-                valida = False
-                break
-            grupos_usados.add(candidata.grupo)
-            mascara_cubierta |= candidata.mascara
-            ids_seleccionados.append(candidata.id)
-            objetivo += (
-                candidata.costo or 0
-                if ponderado
-                else 1
-            )
-        if not valida or mascara_cubierta != mascara_objetivo:
-            continue
-        ids_tuple = tuple(sorted(ids_seleccionados))
-        if (
-            mejor_objetivo is None
-            or objetivo < mejor_objetivo
-            or (objetivo == mejor_objetivo and ids_tuple < mejor_ids)
-        ):
-            mejor_objetivo = objetivo
-            mejor_ids = ids_tuple
-
-    if mejor_objetivo is None:
-        raise CoberturaInvalidaError(
-            "No existe una selección de variantes mutuamente compatibles que cubra todos los riesgos"
-        )
-    por_id = {candidata.id: candidata for candidata in candidatas}
-    resultado = _solucion_dict(
-        [por_id[candidata_id] for candidata_id in mejor_ids],
-        ponderado,
-        exacta=True,
-        metodo="fuerza_bruta",
-    )
-    resultado["objetivo"] = mejor_objetivo
     resultado["tipo_objetivo"] = "costo" if ponderado else "cantidad"
     return resultado
 
@@ -409,16 +341,11 @@ def _mascara_union(candidatas: List[_Candidata]) -> int:
 def comparar_cobertura(
     entrada: Entrada,
     ponderado: bool = False,
-    usar_fuerza_bruta: bool = False,
 ) -> dict:
     candidatas, _ = _preparar_candidatas(entrada)
     if ponderado:
         _validar_costos(candidatas)
-    exacta = (
-        fuerza_bruta_cobertura(entrada, ponderado=ponderado)
-        if usar_fuerza_bruta
-        else resolver_cobertura_exacta(entrada, ponderado=ponderado)
-    )
+    exacta = resolver_cobertura_exacta(entrada, ponderado=ponderado)
     voraz = voraz_cobertura(entrada, ponderado=ponderado)
     objetivo_optimo = exacta["objetivo"]
     objetivo_voraz = voraz["objetivo"]

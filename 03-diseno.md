@@ -15,13 +15,13 @@ entrada_G3.json
     ├──► [cobertura]          (Parte II, etapa 2)
     │       ├── voraz_no_ponderado
     │       ├── voraz_ponderado
-    │       └── fuerza_bruta   (verificación)
+    │       └── dp_mascara_riesgos
     │
     └──► [conjunto]           (etapa 3)
             ├── exacto (a* + DP con B − a*)
             ├── heuristico (voraz ponderado + DP)
             ├── mejora_local  (búsqueda local / recocido)
-            └── dag           (ruta crítica, enumeración, heurística)
+            └── dag           (ruta crítica, mochila DP en cadenas, heurística)
                     │
                     ▼
             [reporte] ──► salida.json + tabla comparativa
@@ -159,13 +159,9 @@ máscara de riesgos el menor número de variantes o el menor costo. En cada grup
 se puede no seleccionar una variante o escoger exactamente una. Esta DP es
 exacta y respeta exclusividad.
 
-**`fuerza_bruta`:** enumera subconjuntos, descarta los que eligen más de una
-opción del mismo grupo y minimiza cantidad o costo. Límite: 20 candidatas.
-
 **Complejidad.** Sean *r* los riesgos, *m* candidatas, *g* grupos y *q_i* las
 opciones del grupo *i*. La DP exacta usa
-O(2^*r* · Σ*q_i*) = O(2^*r* · *m*) tiempo y O(2^*r*) memoria. Fuerza bruta
-cuesta O(*m* · 2^*m*) tiempo y O(*m*) espacio. El voraz hace a lo sumo
+O(2^*r* · Σ*q_i*) = O(2^*r* · *m*) tiempo y O(2^*r*) memoria. El voraz hace a lo sumo
 min(*g*, *r*) selecciones; al revisar candidatas y factibilidad por grupos,
 cuesta O(min(*g*, *r*) · (*m*+*g*) · *r*) con máscaras de bits.
 
@@ -216,12 +212,13 @@ encontrada. La semilla y el número de iteraciones son configurables.
 
 **`dag`:**
 - Duración: ruta más larga con programación dinámica sobre orden topológico, O(*n* + *m*).
-- `exacto_dag`: enumeración de subconjuntos de aceleraciones, O(2^*n* · (*n* + *m*)). Límite configurable, por defecto *n* ≤ 15.
+- `exacto_cadena`: para un flujo en cadena, usa la mochila 0/1 por DP, O(*nB*).
 - `heuristico_dag`: en cada paso recalcula la ruta crítica y entre sus etapas que caben en el presupuesto restante elige la de mayor *d_i* / *c_i*. Costo O(*n* · (*n* + *m*)).
+- En DAG ramificados no se ejecuta una búsqueda exacta; se usa la heurística, evitando trabajo exponencial en el número de etapas.
 
 ### 3.5 `reporte`
-- Los comandos `conjunto` y `dag` exportan sus resultados y tablas comparativas a JSON con `--salida`.
-- Campos comparados: método, valor objetivo, costos, tiempo de ejecución y carácter exacto.
+- Los comandos `conjunto` y `dag` exportan sus resultados a JSON con `--salida`.
+- `conjunto --metodo comparar` informa método, valor objetivo, costos, tiempo de ejecución y carácter exacto.
 
 ## 4. Reparto de presupuestos
 
@@ -237,13 +234,13 @@ remanente. No se debe confundir ni reemplazar uno por el otro.
 ```
 subproyecto3 validar entrada.json
 subproyecto3 cadena entrada.json
-subproyecto3 cobertura entrada.json [--ponderado] [--fuerza-bruta] [--salida carpeta]
+subproyecto3 cobertura entrada.json [--ponderado] [--salida carpeta]
 subproyecto3 conjunto entrada.json [--metodo exacto|heuristico|mejora_local|recocido_simulado|comparar]
-subproyecto3 dag entrada.json [--metodo exacto|heuristico|comparar] [--max-etapas 15]
+subproyecto3 dag entrada.json [--metodo exacto|heuristico]
 ```
 
-`conjunto --metodo comparar` y `dag --metodo comparar` generan las tablas de
-calidad/tiempo para sus respectivos métodos.
+`conjunto --metodo comparar` genera la tabla de calidad/tiempo. En `dag`, el
+método por defecto es `heuristico`; `exacto` solo se admite para cadenas.
 
 Para la entrada de referencia de G3:
 
@@ -265,5 +262,4 @@ py -3 -m subproyecto3 dag entrada_G3_mochila_20_nodos_ejemplo.json --metodo heur
 | Desempate por *id* lexicográfico | Reproducibilidad (RNF-03). |
 | Factibilidad verificada antes de algoritmos | Evita resultados engañosos sobre instancias sin solución. |
 | Tabla DP completa guardada | Permite RF-12 y el análisis de la fila final pedido en V2. |
-| Límites configurables para fuerza bruta | Evita tiempos de ejecución excesivos sin cambiar el código. |
 | Semilla fija para mejora local | Reproducibilidad con métodos aleatorios. |
