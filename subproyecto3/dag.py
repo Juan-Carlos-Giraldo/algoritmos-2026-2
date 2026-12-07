@@ -222,6 +222,98 @@ def _clave_desempate(indice: int, etapa) -> tuple:
     return (1, -razon, -etapa.reduccion, indice)
 
 
+def _heuristica_hotfix(entrada: Entrada, grafo: _Grafo) -> dict:
+    etapas = entrada.etapas
+    mitad = (len(grafo.orden) + 1) // 2
+    grupos = (frozenset(grafo.orden[:mitad]), frozenset(grafo.orden[mitad:]))
+
+    def costo(seleccionadas):
+        return sum(etapas[i].costo_aceleracion for i in seleccionadas)
+
+    def clave(plan):
+        seleccionadas, _ = plan
+        duracion, _ = grafo.ruta_critica(seleccionadas)
+        return duracion, costo(seleccionadas), tuple(sorted(grafo.ids[i] for i in seleccionadas))
+
+    resultados = []
+    for grupo in grupos:
+        planes = [(frozenset(), [])]
+        for _ in grupo:
+            siguientes = {}
+            for seleccionadas, traza in planes:
+                usado = costo(seleccionadas)
+                duracion, ruta = grafo.ruta_critica(seleccionadas)
+                elegibles = sorted(
+                    (_clave_desempate(i, etapas[i]), i)
+                    for i in ruta
+                    if i in grupo and i not in seleccionadas
+                    and etapas[i].reduccion > 0
+                    and usado + etapas[i].costo_aceleracion <= entrada.presupuesto
+                )
+                if not elegibles:
+                    siguientes[seleccionadas] = (seleccionadas, traza)
+                for _, elegida in elegibles[:2]:
+                    nuevas = seleccionadas | {elegida}
+                    nueva_duracion, _ = grafo.ruta_critica(nuevas)
+                    paso = {
+                        "paso": len(traza) + 1,
+                        "ruta_critica": [grafo.ids[i] for i in ruta],
+                        "duracion_antes": duracion,
+                        "elegibles": [
+                            {"etapa": grafo.ids[i], "reduccion": etapas[i].reduccion,
+                             "costo": etapas[i].costo_aceleracion}
+                            for _, i in elegibles
+                        ],
+                        "elegida": grafo.ids[elegida],
+                        "costo_acumulado": costo(nuevas),
+                        "duracion_despues": nueva_duracion,
+                    }
+                    siguientes[nuevas] = (nuevas, traza + [paso])
+            planes = sorted(siguientes.values(), key=clave)[:2]
+
+        mejorados = []
+        for seleccionadas, traza in planes:
+            while True:
+                duracion, _ = grafo.ruta_critica(seleccionadas)
+                cambios = []
+                for quitar in seleccionadas:
+                    base = seleccionadas - {quitar}
+                    usado = costo(base)
+                    _, ruta = grafo.ruta_critica(base)
+                    for agregar in ruta:
+                        if agregar not in grupo or agregar in seleccionadas:
+                            continue
+                        if usado + etapas[agregar].costo_aceleracion > entrada.presupuesto:
+                            continue
+                        nuevas = base | {agregar}
+                        despues, _ = grafo.ruta_critica(nuevas)
+                        if despues < duracion:
+                            cambios.append((despues, costo(nuevas), quitar, agregar, nuevas, ruta))
+                if not cambios:
+                    break
+                despues, _, quitar, agregar, seleccionadas, ruta = min(cambios)
+                traza = traza + [{
+                    "paso": len(traza) + 1,
+                    "ruta_critica": [grafo.ids[i] for i in ruta],
+                    "duracion_antes": duracion,
+                    "elegibles": [],
+                    "elegida": grafo.ids[agregar],
+                    "etapa_quitada": grafo.ids[quitar],
+                    "costo_acumulado": costo(seleccionadas),
+                    "duracion_despues": despues,
+                }]
+            mejorados.append((seleccionadas, traza))
+
+        seleccionadas, traza = min(mejorados, key=clave)
+        resultado = _resultado_dag(
+            entrada, "heuristico_ruta_critica", False,
+            sorted(grafo.ids[i] for i in seleccionadas),
+        )
+        resultado["traza"] = traza
+        resultados.append(resultado)
+    return min(resultados, key=lambda r: (r["duracion_ruta_critica"], r["costo_aceleracion"]))
+
+
 def resolver_dag_heuristica(entrada: Entrada) -> dict:
     """Voraz sobre la ruta crítica actual: O(n (n + m) + n^2 log n).
 
@@ -286,4 +378,8 @@ def resolver_dag_heuristica(entrada: Entrada) -> dict:
         sorted(grafo.ids[i] for i in seleccionadas),
     )
     resultado["traza"] = traza
-    return resultado
+    prueba = _heuristica_hotfix(entrada, grafo)
+    return min(
+        (resultado, prueba),
+        key=lambda r: (r["duracion_ruta_critica"], r["costo_aceleracion"]),
+    )
